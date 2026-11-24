@@ -632,10 +632,9 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
-        # Sanitize IP for logging and neutralize colon characters to avoid log parsing issues
+        # Sanitize IP for logging to prevent log forging and neutralize colon characters to avoid log parsing issues
         ip_sanitized = _sanitize_log_value(ip).replace(":", "_")
         logging.info(f"{now}:{ip_sanitized}")
-
         return render (request,"Lab/A10/a10_lab2.html")
     else:
         user=request.POST.get("name")
