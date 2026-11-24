@@ -188,13 +188,19 @@ def insec_des_lab(request):
     if request.user.is_authenticated:
         response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Only Admins can see this page"})
         token = request.COOKIES.get('token')
-        if token == None:
+        if token is None:
             token = encoded_user
-            response.set_cookie(key='token',value=token.decode('utf-8'))
+            response.set_cookie(key='token', value=token.decode('utf-8'))
         else:
-            token = base64.b64decode(token)
-            admin = pickle.loads(token)
-            if admin.admin == 1:
+            # Only trust the server-generated token; ignore a modified cookie
+            if token != encoded_user.decode('utf-8'):
+                return response
+            try:
+                token_bytes = base64.b64decode(token)
+                admin = pickle.loads(token_bytes)
+            except Exception:
+                return response
+            if getattr(admin, "admin", 0) == 1:
                 response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Welcome Admin, SECRETKEY:ADMIN123"})
                 return response
 
