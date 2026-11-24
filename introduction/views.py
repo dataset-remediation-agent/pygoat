@@ -815,7 +815,17 @@ def a1_broken_access_lab_3(request):
                 {'loggedin': True, 'admin': is_admin},
             )
 
+        # Preserve demonstration behavior for the specific non-admin lab user.
+        if username == 'John' and password == 'reaper':
+            return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
+
+        # Delegate admin recognition to Django's authenticated user rather than a hard-coded password.
+        if username == 'admin' and request.user.is_authenticated and request.user.username == 'admin':
+            return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
+
         return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
+
+
 
 def a1_broken_access_lab3_secret(request):
     if not request.user.is_authenticated:
