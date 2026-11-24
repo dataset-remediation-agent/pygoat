@@ -639,7 +639,8 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
-        # Sanitize IP for logging to prevent log forging
+        # Sanitize IP for logging to prevent log forging via control characters
+
         safe_ip = str(ip).replace("\n", " ").replace("\r", " ")
         logging.info(f"{now}:{safe_ip}")
         return render (request,"Lab/A10/a10_lab2.html")
@@ -653,7 +654,7 @@ def a10_lab2(request):
         else:
             ip = request.META.get('REMOTE_ADDR')
 
-        # Sanitize IP and username for logging to prevent log forging
+        # Sanitize IP and username for logging to prevent log forging via control characters
         if ip is not None:
             safe_ip = str(ip).replace("\n", " ").replace("\r", " ")
         else:
