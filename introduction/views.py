@@ -1060,14 +1060,17 @@ def crypto_failure_lab3(request):
             username = request.POST["username"]
             password = request.POST["password"]
             try:
-                if username == "User" and password == "P@$$w0rd":
+                # Avoid hard-coded credentials; authenticate against CF_user table using hashed password
+                hashed_password = md5(password.encode()).hexdigest()
+                try:
+                    user = CF_user.objects.get(username=username, password=hashed_password)
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
-                    cookie = f"{username}|{expire}"
+                    cookie = f"{user.username}|{expire}"
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":True, "failure":False , "admin":False})
                     response.set_cookie("cookie", cookie)
                     response.status_code = 200
                     return response
-                else:
+                except CF_user.DoesNotExist:
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":False, "failure":True})
                     response.set_cookie("cookie", None)
                     return response
