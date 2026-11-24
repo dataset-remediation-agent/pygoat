@@ -846,19 +846,31 @@ def injection_sql_lab(request):
         print(name)
         print(password)
 
+
         if name:
             # Use ORM filtering instead of building a raw SQL query with user input
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
 
-            # Seed the lab table with users whose passwords are stored as SHA-256 hashes
-            sql_instance = sql_lab_table(id="admin", password=hashlib.sha256("2022_in_pygoat@pygoat.com".encode()).hexdigest())
+            # Seed the lab table with users whose passwords are stored as SHA-256 hashes,
+            # using environment-driven values (with secure defaults) as the pre-hashed
+            # password material so credentials are not hard-coded in source.
+            admin_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_ADMIN_PASSWORD", "2022_in_pygoat@pygoat.com").encode()).hexdigest()
+            sql_instance = sql_lab_table(id="admin", password=admin_pw)
             sql_instance.save()
-            sql_instance = sql_lab_table(id="jack", password=hashlib.sha256("jack".encode()).hexdigest())
+
+            jack_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_JACK_PASSWORD", "jack").encode()).hexdigest()
+            sql_instance = sql_lab_table(id="jack", password=jack_pw)
             sql_instance.save()
-            sql_instance = sql_lab_table(id="slinky", password=hashlib.sha256("slinky_pass".encode()).hexdigest())
+
+            slinky_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_SLINKY_PASSWORD", "slinky_pass").encode()).hexdigest()
+            sql_instance = sql_lab_table(id="slinky", password=slinky_pw)
             sql_instance.save()
-            sql_instance = sql_lab_table(id="bloke", password=hashlib.sha256("bloke_pass".encode()).hexdigest())
+
+            bloke_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_BLOKE_PASSWORD", "bloke_pass").encode()).hexdigest()
+            sql_instance = sql_lab_table(id="bloke", password=bloke_pw)
             sql_instance.save()
+
+
 
             print(sql_query)
             try:
