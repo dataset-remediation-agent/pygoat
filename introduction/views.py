@@ -1121,13 +1121,16 @@ def crypto_failure_lab3(request):
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
                     cookie = f"{user.username}|{expire}"
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":True, "failure":False , "admin":False})
-                    response.set_cookie("cookie", cookie)
+                    # Mark the sensitive cookie as secure to ensure it is only sent over HTTPS
+                    response.set_cookie("cookie", cookie, secure=True)
                     response.status_code = 200
                     return response
                 except CF_user.DoesNotExist:
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":False, "failure":True})
-                    response.set_cookie("cookie", None)
+                    # When clearing the sensitive cookie, also ensure it is marked as secure
+                    response.set_cookie("cookie", None, secure=True)
                     return response
+
             except:
                 return render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab2.html",{"success":False, "failure":True})
 
