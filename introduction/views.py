@@ -814,10 +814,11 @@ def a1_broken_access_lab_3(request):
         username = request.POST["username"]
         password = request.POST["password"]
 
-        if username == 'John' and password == 'reaper':
+        if username == 'John' and login.objects.filter(user=username, password=password).exists():
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
-        elif username == 'admin' and password == 'admin_pass':
+        elif username == 'admin' and login.objects.filter(user=username, password=password).exists():
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
+
         return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
 
 def a1_broken_access_lab3_secret(request):
