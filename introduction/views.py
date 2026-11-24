@@ -649,8 +649,10 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
+        # sanitize IP for logging to prevent log forging (strip newlines and carriage returns)
         ip_sanitized = _sanitize_for_log(ip)
         logging.info(f"{now}:{ip_sanitized}")
+
         return render (request,"Lab/A10/a10_lab2.html")
     else:
         user=request.POST.get("name")
@@ -664,6 +666,10 @@ def a10_lab2(request):
         ip_sanitized = _sanitize_for_log(ip)
         user_sanitized = _sanitize_for_log(user)
 
+        # sanitize tainted fields before logging
+        safe_ip = str(ip).replace("\n", " ").replace("\r", " ")
+        safe_user = str(user).replace("\n", " ").replace("\r", " ")
+
         if login.objects.filter(user=user,password=password):
             if ip != '127.0.0.1':
                 logging.warning(f"{now}:{ip_sanitized}:{user_sanitized}")
@@ -672,6 +678,7 @@ def a10_lab2(request):
         else:
             logging.error(f"{now}:{ip_sanitized}:{user_sanitized}")
             return render(request, "Lab/A10/a10_lab2.html", {"error": " Wrong username or Password"})
+
         
 
 
