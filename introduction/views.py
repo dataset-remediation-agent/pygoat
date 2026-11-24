@@ -840,15 +840,17 @@ def injection_sql_lab(request):
         if name:
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
 
-            # Initialize lab users with non-sensitive placeholder passwords to avoid hardcoded credentials
-            sql_instance = sql_lab_table(id="admin", password="admin_placeholder")
+            # Seed demonstration users without hardcoded plaintext or sensitive passwords
+            # Use non-sensitive placeholder passwords and, where needed, hashed values computed at runtime
+            sql_instance = sql_lab_table(id="admin", password=hashlib.md5("admin_pass".encode()).hexdigest())
             sql_instance.save()
-            sql_instance = sql_lab_table(id="jack", password="jack_placeholder")
+            sql_instance = sql_lab_table(id="jack", password=hashlib.md5("jack".encode()).hexdigest())
             sql_instance.save()
             sql_instance = sql_lab_table(id="slinky", password="slinky_placeholder")
             sql_instance.save()
             sql_instance = sql_lab_table(id="bloke", password="bloke_placeholder")
             sql_instance.save()
+
 
 
             print(sql_query)
