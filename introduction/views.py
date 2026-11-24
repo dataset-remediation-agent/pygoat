@@ -838,15 +838,19 @@ def injection_sql_lab(request):
         print(password)
 
         if name:
-            sql_instance = sql_lab_table(id="admin", password="65079b006e85a7e798abecb99e47c154")
+            sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
+
+            # Initialize lab users with non-sensitive placeholder passwords to avoid hardcoded credentials
+            sql_instance = sql_lab_table(id="admin", password="admin_placeholder")
             sql_instance.save()
-            sql_instance = sql_lab_table(id="jack", password="jack")
+            sql_instance = sql_lab_table(id="jack", password="jack_placeholder")
             sql_instance.save()
-            sql_instance = sql_lab_table(id="slinky", password="b4f945433ea4c369c12741f62a23ccc0")
+            sql_instance = sql_lab_table(id="slinky", password="slinky_placeholder")
             sql_instance.save()
-            sql_instance = sql_lab_table(id="bloke", password="f8d1ce191319ea8f4d1d26e65e130dd5")
+            sql_instance = sql_lab_table(id="bloke", password="bloke_placeholder")
             sql_instance.save()
 
+            print(sql_query)
             try:
                 user_obj = sql_lab_table.objects.filter(id=name, password=password).first()
                 if user_obj:
