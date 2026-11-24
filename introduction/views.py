@@ -850,6 +850,7 @@ def injection_sql_lab(request):
             sql_instance = sql_lab_table(id="bloke", password="bloke_placeholder")
             sql_instance.save()
 
+
             print(sql_query)
             try:
                 user_obj = sql_lab_table.objects.filter(id=name, password=password).first()
