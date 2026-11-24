@@ -475,7 +475,8 @@ def Otp(request):
             else:
                 otp.objects.filter(id=1).update(email=email, otp=otpN)
                 html=render (request,"Lab/BrokenAuth/otp.html",{"otp":otpN})
-                html.set_cookie("email",email, secure=True)
+                html.set_cookie("email", email, secure=True)
+
                 return html
         else:
             return render(request,"Lab/BrokenAuth/otp.html")
@@ -483,6 +484,7 @@ def Otp(request):
         otpR=request.POST.get("otp")
         email=request.COOKIES.get("email")
         if otp.objects.filter(email=email,otp=otpR) or otp.objects.filter(id=2,otp=otpR):
+
             # return HttpResponse("<h3>Login Success for email:::"+email+"</h3>")
             return render (request,"Lab/BrokenAuth/otp.html",{"email":email})
         else:
