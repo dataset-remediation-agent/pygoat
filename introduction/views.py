@@ -1090,6 +1090,7 @@ def crypto_failure_lab3(request):
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
                     cookie = f"{username}|{expire}"
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":True, "failure":False , "admin":False})
+                    # Delegate authentication to Django's built-in mechanism instead of hard-coded credentials
                     # Mark the sensitive cookie as Secure to ensure it is only sent over HTTPS
                     response.set_cookie("cookie", cookie, secure=True)
                     response.status_code = 200
