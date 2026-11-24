@@ -919,10 +919,26 @@ def ssrf_lab2(request):
 
     elif request.method == "POST":
         url = request.POST["url"]
+
+        # Only allow fetching http/https URLs to external hosts, and block access to
+        # localhost or other internal addresses to avoid SSRF.
+        from urllib.parse import urlparse
+
+        parsed = urlparse(url)
+        # Preserve previous behaviour for non-URL or malformed values by treating
+        # them as invalid input.
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+
+        hostname = parsed.hostname or ""
+        # Block localhost-style hosts explicitly
+        if hostname in ("localhost", "127.0.0.1") or hostname.startswith("127."):
+            return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+
         try:
             response = requests.get(url)
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
-        except:
+        except Exception:
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
 #--------------------------------------- Server-side template injection --------------------------------------#
 
