@@ -541,11 +541,14 @@ def a9_lab2(request):
         try :
             file=request.FILES["file"]
             function_str = request.POST.get("function")
-            img  = Image.open(file)
+            # Ensure we only pass a file-like object (in-memory upload), not a filesystem path
+            # to Image.open, to avoid unintended access to local files.
+            img  = Image.open(file.file)
             img = img.convert("RGB")
             r,g,b  = img.split()
             # function_str = "convert(r+g, '1')"
             output = ImageMath.eval(function_str,img = img, b=b, r=r, g=g)
+
 
             # saving the image 
             buffered = BytesIO()
