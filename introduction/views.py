@@ -525,14 +525,17 @@ def a9_lab(request):
             return render(request,"Lab/A9/a9_lab.html")
         else:
 
+
             try :
                 file=request.FILES["file"]
                 try :
-                    data = yaml.load(file,yaml.Loader)
+                    # Use safe_load to avoid executing arbitrary code during YAML deserialization
+                    data = yaml.safe_load(file)
                     
                     return render(request,"Lab/A9/a9_lab.html",{"data":data})
                 except:
                     return render(request, "Lab/A9/a9_lab.html", {"data": "Error"})
+
 
             except:
                 return render(request, "Lab/A9/a9_lab.html", {"data":"Please Upload a Yaml file."})
