@@ -874,6 +874,7 @@ def injection_sql_lab(request):
             print(sql_query)
 
 
+
             try:
                 users = sql_lab_table.objects.filter(id=name, password=password)
                 user = users[0].id if users else None
