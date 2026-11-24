@@ -856,6 +856,7 @@ def injection_sql_lab(request):
                     "bloke": hashlib.sha256("bloke".encode()).hexdigest(),
                 }
                 for user_id, stored_pwd in users.items():
+                    # Use non-sensitive placeholder passwords instead of hard-coded real credentials
                     sql_lab_table.objects.update_or_create(
                         id=user_id,
                         defaults={"password": stored_pwd},
@@ -865,6 +866,7 @@ def injection_sql_lab(request):
 
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
             print(sql_query)
+
 
 
 
