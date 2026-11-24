@@ -290,6 +290,7 @@ def auth_lab_login(request):
             response = HttpResponse(rendered)
             response.set_cookie('userid', obj.userid, max_age=31449600, samesite=None, secure=True)
             print('Login successful')
+
             return response
         except:
             return render(request,'Lab/AUTH/auth_lab_login.html')
@@ -304,6 +305,7 @@ def auth_lab_login(request):
                 response = HttpResponse(rendered)
                 response.set_cookie('userid', obj.userid, max_age=31449600, samesite=None, secure=True)
                 print('Login successful')
+
                 return response
             except:
                 render(request,'Lab/AUTH/auth_lab_login.html',{'err_msg':'Cookie cannot be set'})
