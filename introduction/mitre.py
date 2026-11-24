@@ -173,8 +173,11 @@ def csrf_lab_login(request):
             env_secret = os.environ.get("CSRF_JWT_SECRET", "csrf_vulneribility")
             if jwt_secret is None:
                 jwt_secret = env_secret
+            # Also consider JWT_SECRET environment variable as an override
+            jwt_secret_env_override = os.environ.get("JWT_SECRET")
+            if jwt_secret_env_override is not None:
+                jwt_secret = jwt_secret_env_override
             cookie = jwt.encode(payload, jwt_secret, algorithm='HS256')
-
             response = redirect("/mitre/9/lab/transaction")
             response.set_cookie('auth_cookiee', cookie)
             return response
@@ -195,8 +198,11 @@ def csrf_transfer_monei(request):
             env_secret = os.environ.get("CSRF_JWT_SECRET", "csrf_vulneribility")
             if jwt_secret is None:
                 jwt_secret = env_secret
+            # Also consider JWT_SECRET environment variable as an override
+            jwt_secret_env_override = os.environ.get("JWT_SECRET")
+            if jwt_secret_env_override is not None:
+                jwt_secret = jwt_secret_env_override
             payload = jwt.decode(cookie, jwt_secret, algorithms=['HS256'])
-
             username = payload['username']
             User = CSRF_user_tbl.objects.filter(username=username)
             if not User:
@@ -216,8 +222,11 @@ def csrf_transfer_monei_api(request,recipent,amount):
         env_secret = os.environ.get("CSRF_JWT_SECRET", "csrf_vulneribility")
         if jwt_secret is None:
             jwt_secret = env_secret
+        # Also consider JWT_SECRET environment variable as an override
+        jwt_secret_env_override = os.environ.get("JWT_SECRET")
+        if jwt_secret_env_override is not None:
+            jwt_secret = jwt_secret_env_override
         payload = jwt.decode(cookie, jwt_secret, algorithms=['HS256'])
-
         username = payload['username']
         User = CSRF_user_tbl.objects.filter(username=username)
         if not User:
