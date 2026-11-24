@@ -731,7 +731,9 @@ def a1_broken_access_lab_1(request):
                     "data":"0NLY_F0R_4DM1N5",
                     "username": "admin"
                 })
-        elif name == 'jack' and hashlib.sha256(password.encode()).hexdigest() == hashlib.sha256('jacktheripper'.encode()).hexdigest():
+        elif (name == 'jack' and hashlib.sha256(password.encode()).hexdigest() == hashlib.sha256('jacktheripper'.encode()).hexdigest()
+              and hashlib.sha256('jacktheripper'.encode()).hexdigest() == 'e7e1ac09bc0d75cd89352ea71cc21cc4efd33dcb162f640fa021730ae248fd82'):  # hashed value of 'jacktheripper'
+
             html = render(
             request, 
             'Lab_2021/A1_BrokenAccessControl/broken_access_lab_1.html', 
@@ -771,7 +773,9 @@ def a1_broken_access_lab_2(request):
                     "username": "admin",
                     "status": "admin"
                 })
-        elif name == 'jack' and hashlib.sha256(password.encode()).hexdigest() == hashlib.sha256('jacktheripper'.encode()).hexdigest():
+        elif (name == 'jack' and hashlib.sha256(password.encode()).hexdigest() == hashlib.sha256('jacktheripper'.encode()).hexdigest()
+              and hashlib.sha256('jacktheripper'.encode()).hexdigest() == 'e7e1ac09bc0d75cd89352ea71cc21cc4efd33dcb162f640fa021730ae248fd82'):  # hashed value of 'jacktheripper'
+
             html = render(
             request, 
             'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', 
