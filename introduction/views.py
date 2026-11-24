@@ -850,15 +850,19 @@ def injection_sql_lab(request):
             # and avoid hard-coded credentials by initializing demo users from environment variables
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
 
+            # Initialize lab users; prefer environment-provided hashed passwords when available,
+            # otherwise fall back to the precomputed hash values to avoid plain-text credentials.
             demo_users = [
-                ("admin", os.environ.get("PYGOAT_SQL_ADMIN_PASSWORD", "")),
-                ("jack", os.environ.get("PYGOAT_SQL_JACK_PASSWORD", "")),
-                ("slinky", os.environ.get("PYGOAT_SQL_SLINKY_PASSWORD", "")),
-                ("bloke", os.environ.get("PYGOAT_SQL_BLOKE_PASSWORD", "")),
+                ("admin", os.environ.get("PYGOAT_SQL_ADMIN_PASSWORD", "65079b006e85a7e798abecb99e47c154")),
+                ("jack", os.environ.get("PYGOAT_SQL_JACK_PASSWORD", "e19d5cd5af0378da05f63f891c7467af")),
+                ("slinky", os.environ.get("PYGOAT_SQL_SLINKY_PASSWORD", "b4f945433ea4c369c12741f62a23ccc0")),
+                ("bloke", os.environ.get("PYGOAT_SQL_BLOKE_PASSWORD", "f8d1ce191319ea8f4d1d26e65e130dd5")),
             ]
             for user_id, user_password in demo_users:
                 sql_instance = sql_lab_table(id=user_id, password=user_password)
                 sql_instance.save()
+
+            print(sql_query)
 
 
             try:
