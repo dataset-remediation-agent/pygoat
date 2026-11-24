@@ -505,9 +505,11 @@ def sec_mis_lab(request):
 def secret(request):
     XHost = request.headers.get('X-Host', 'None')
     if(XHost == 'admin.localhost:8000'):
-        return render(request,"Lab/sec_mis/sec_mis_lab.html", {"secret": "S3CR37K3Y"})
+        # Expose a non-sensitive placeholder instead of a hard-coded secret key
+        return render(request,"Lab/sec_mis/sec_mis_lab.html", {"secret": "ADMIN_ACCESS_GRANTED"})
     else:
         return render(request,"Lab/sec_mis/sec_mis_lab.html", {"no_secret": "Only admin.localhost:8000 can access, Your X-Host is " + XHost})
+
 
 
 #**********************************************************A9*************************************************#
