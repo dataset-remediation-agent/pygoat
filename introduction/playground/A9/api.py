@@ -12,9 +12,13 @@ def log_function_target(request):
         username = request.POST['username']
         password = request.POST['password']
         L.info(f"POST request with username {username} and password {password}")
-        if username == "admin" and password == "admin":
+        from django.contrib.auth import authenticate, login
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
             return JsonResponse({"message":"Loged in successfully", "method":"post"},status = 200)
         return JsonResponse({"message":"Invalid credentials", "method":"post"},status = 401)
+
     if request.method == "PUT":
         L.info("PUT request")
         return JsonResponse({"message":"success", "method":"put"},status = 200)
