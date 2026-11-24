@@ -272,8 +272,10 @@ def auth_lab_signup(request):
             try:
                 rendered = render_to_string('Lab/AUTH/auth_success.html', {'username': obj.username,'userid':obj.userid,'name':obj.name,'err_msg':'Cookie Set'})
                 response = HttpResponse(rendered)
-                response.set_cookie('userid', obj.userid, max_age=31449600, samesite=None, secure=True)
+                # Ensure the userid cookie is marked Secure and uses an explicit SameSite policy
+                response.set_cookie('userid', obj.userid, max_age=31449600, samesite='Lax', secure=True)
                 print('Setting cookie successful')
+
                 return response
             except:
                 render(request,'Lab/AUTH/auth_lab_signup.html',{'err_msg':'Cookie cannot be set'})
