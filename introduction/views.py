@@ -1053,7 +1053,12 @@ def crypto_failure_lab3(request):
             username = request.POST["username"]
             password = request.POST["password"]
             try:
-                if username == "User" and password == "P@$$w0rd":
+                # Authenticate using the CF_user model instead of hard-coded credentials
+                try:
+                    user = CF_user.objects.get(username=username, password=password)
+                except CF_user.DoesNotExist:
+                    user = None
+                if user is not None:
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
                     cookie = f"{username}|{expire}"
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":True, "failure":False , "admin":False})
