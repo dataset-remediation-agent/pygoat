@@ -632,6 +632,14 @@ logging.basicConfig(level=logging.DEBUG,filename='app.log')
 @authentication_decorator
 def a10_lab2(request):
     now = datetime.datetime.now()
+
+    def _sanitize_for_log(value: str) -> str:
+        """Sanitize user-controlled strings before logging to avoid log forging."""
+        if value is None:
+            return ""
+        # Remove CR/LF and other line separators that could break log structure
+        return "".join(ch for ch in str(value) if ch not in "\r\n\u2028\u2029")
+
     if request.method == "GET":
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
 
@@ -640,8 +648,7 @@ def a10_lab2(request):
         else:
             ip = request.META.get('REMOTE_ADDR')
         # Sanitize IP for logging to prevent log forging via control characters
-
-        safe_ip = str(ip).replace("\n", " ").replace("\r", " ")
+        safe_ip = _sanitize_for_log(ip)
         logging.info(f"{now}:{safe_ip}")
         return render (request,"Lab/A10/a10_lab2.html")
     else:
@@ -655,14 +662,8 @@ def a10_lab2(request):
             ip = request.META.get('REMOTE_ADDR')
 
         # Sanitize IP and username for logging to prevent log forging via control characters
-        if ip is not None:
-            safe_ip = str(ip).replace("\n", " ").replace("\r", " ")
-        else:
-            safe_ip = ""
-        if user is not None:
-            safe_user = str(user).replace("\n", " ").replace("\r", " ")
-        else:
-            safe_user = ""
+        safe_ip = _sanitize_for_log(ip)
+        safe_user = _sanitize_for_log(user)
 
         if login.objects.filter(user=user,password=password):
             if ip != '127.0.0.1':
@@ -673,6 +674,7 @@ def a10_lab2(request):
             logging.error(f"{now}:{safe_ip}:{safe_user}")
             return render(request, "Lab/A10/a10_lab2.html", {"error": " Wrong username or Password"})
         
+
 
 
 
