@@ -535,9 +535,19 @@ def a9_lab2(request):
         return render (request,"Lab/A9/a9_lab2.html")
     elif request.method == "POST":
         try :
-            file=request.FILES["file"]
+            file = request.FILES["file"]
+            # Ensure the uploaded file is actually an image before processing
+            try:
+                # This will raise an exception if the file is not a valid image
+                img = Image.open(file)
+                img.verify()
+                # Re-open the file after verify, as verify() can invalidate the image object
+                file.seek(0)
+                img = Image.open(file)
+            except Exception:
+                return render(request, "Lab/A9/a9_lab2.html", {"data": "Invalid image file", "error": True})
             function_str = request.POST.get("function")
-            img  = Image.open(file)
+
             img = img.convert("RGB")
             r,g,b  = img.split()
             # function_str = "convert(r+g, '1')"
