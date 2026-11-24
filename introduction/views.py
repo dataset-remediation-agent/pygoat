@@ -913,6 +913,9 @@ def ssrf_lab2(request):
 
     elif request.method == "POST":
         url = request.POST["url"]
+        # Allow only http(s) URLs to reduce SSRF risk while preserving lab behavior
+        if not (url.startswith("http://") or url.startswith("https://")):
+            return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
         try:
             response = requests.get(url)
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
