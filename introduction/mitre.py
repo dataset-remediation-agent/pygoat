@@ -172,8 +172,11 @@ def csrf_lab_login(request):
 
             response = redirect("/mitre/9/lab/transaction")
 
-            response.set_cookie('auth_cookiee', cookie)
+            # Set secure and HttpOnly flags on the authentication cookie to protect it in transit and from client-side scripts
+            response.set_cookie('auth_cookiee', cookie, secure=True, httponly=True)
+
             return response
+
         else :
             return redirect('/mitre/9/lab/login')
 
