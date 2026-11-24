@@ -875,9 +875,15 @@ def ssrf_lab(request):
             return render(request,"Lab/ssrf/ssrf_lab.html",{"blog":"Read Blog About SSRF"})
         else:
             file=request.POST["blog"]
-            try :
+            try:
                 dirname = os.path.dirname(__file__)
                 filename = os.path.join(dirname, file)
+
+                # Prevent path traversal by ensuring the resolved path stays within dirname
+                filename = os.path.abspath(filename)
+                if not filename.startswith(os.path.abspath(dirname) + os.sep):
+                    raise IOError("Invalid path")
+
                 file = open(filename,"r")
                 data = file.read()
                 return render(request,"Lab/ssrf/ssrf_lab.html",{"blog":data})
