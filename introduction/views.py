@@ -634,6 +634,14 @@ logging.basicConfig(level=logging.DEBUG,filename='app.log')
 @authentication_decorator
 def a10_lab2(request):
     now = datetime.datetime.now()
+
+    def _sanitize_for_log(value):
+        """Remove newline and carriage return characters to prevent log forging."""
+        if value is None:
+            return ""
+        # Convert to string and strip characters that can break log structure
+        return str(value).replace("\r", " ").replace("\n", " ")
+
     if request.method == "GET":
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
 
@@ -641,8 +649,8 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
-        ip = str(ip).replace('\r', '').replace('\n', '')
-        logging.info(f"{now}:{ip}")
+        ip_sanitized = _sanitize_for_log(ip)
+        logging.info(f"{now}:{ip_sanitized}")
         return render (request,"Lab/A10/a10_lab2.html")
     else:
         user=request.POST.get("name")
@@ -653,15 +661,16 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
-        ip = str(ip).replace('\r', '').replace('\n', '')
+        ip_sanitized = _sanitize_for_log(ip)
+        user_sanitized = _sanitize_for_log(user)
 
         if login.objects.filter(user=user,password=password):
             if ip != '127.0.0.1':
-                logging.warning(f"{now}:{ip}:{user}")
-            logging.info(f"{now}:{ip}:{user}")
+                logging.warning(f"{now}:{ip_sanitized}:{user_sanitized}")
+            logging.info(f"{now}:{ip_sanitized}:{user_sanitized}")
             return render(request,"Lab/A10/a10_lab2.html",{"name":user})
         else:
-            logging.error(f"{now}:{ip}:{user}")
+            logging.error(f"{now}:{ip_sanitized}:{user_sanitized}")
             return render(request, "Lab/A10/a10_lab2.html", {"error": " Wrong username or Password"})
         
 
