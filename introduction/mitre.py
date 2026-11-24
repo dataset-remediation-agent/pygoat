@@ -172,8 +172,10 @@ def csrf_lab_login(request):
             cookie = jwt.encode(payload, os.environ.get('JWT_SECRET', SECRET_COOKIE_KEY), algorithm='HS256')
 
             response = redirect("/mitre/9/lab/transaction")
-            response.set_cookie('auth_cookiee', cookie)
+            # Set HttpOnly and Secure flags for the authentication cookie to protect it in transit and from client-side scripts
+            response.set_cookie('auth_cookiee', cookie, httponly=True, secure=True)
             return response
+
         else :
             return redirect('/mitre/9/lab/login')
 
