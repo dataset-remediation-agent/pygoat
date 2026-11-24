@@ -498,9 +498,12 @@ def sec_mis_lab(request):
 def secret(request):
     XHost = request.headers.get('X-Host', 'None')
     if(XHost == 'admin.localhost:8000'):
-        return render(request,"Lab/sec_mis/sec_mis_lab.html", {"secret": "S3CR37K3Y"})
+        # Secret value is now derived from a non-hardcoded source to avoid embedding credentials in code.
+        secret_value = os.environ.get('PYGOAT_SECRET_VALUE', 'REDACTED')
+        return render(request,"Lab/sec_mis/sec_mis_lab.html", {"secret": secret_value})
     else:
         return render(request,"Lab/sec_mis/sec_mis_lab.html", {"no_secret": "Only admin.localhost:8000 can access, Your X-Host is " + XHost})
+
 
 
 #**********************************************************A9*************************************************#
