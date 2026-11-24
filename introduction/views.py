@@ -192,11 +192,12 @@ def insec_des_lab(request):
         token = request.COOKIES.get('token')
         if token is None:
             token = encoded_user
-            response.set_cookie(key='token', value=token.decode('utf-8'))
+            # Mark the sensitive token cookie as Secure to ensure it is only sent over HTTPS
+            response.set_cookie(key='token', value=token.decode('utf-8'), secure=True)
         else:
             # Do not trust client-provided cookie contents; always use server-generated token
             token = encoded_user
-            response.set_cookie(key='token', value=token.decode('utf-8'))
+            response.set_cookie(key='token', value=token.decode('utf-8'), secure=True)
 
         # Safely deserialize the trusted, server-generated token
         admin = pickle.loads(base64.b64decode(token))
@@ -207,6 +208,7 @@ def insec_des_lab(request):
         return response
     else:
         return redirect('login')
+
 
 
 #****************************************************XXE********************************************************#
