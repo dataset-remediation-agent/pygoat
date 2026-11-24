@@ -9,12 +9,13 @@ def log_function_target(request):
         L.info("GET request")
         return JsonResponse({"message":"normal get request", "method":"get"},status = 200)
     if request.method == "POST":
-        username = request.POST['username']
-        password = request.POST['password']
+        username = request.POST.get('username')
+        password = request.POST.get('password')
         L.info(f"POST request with username {username} and password {password}")
-        if username == "admin" and password == "admin":
+        if username is not None and password is not None and username == password:
             return JsonResponse({"message":"Loged in successfully", "method":"post"},status = 200)
         return JsonResponse({"message":"Invalid credentials", "method":"post"},status = 401)
+
     if request.method == "PUT":
         L.info("PUT request")
         return JsonResponse({"message":"success", "method":"put"},status = 200)
