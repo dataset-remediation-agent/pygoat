@@ -187,7 +187,7 @@ def insec_des_lab(request):
         token = request.COOKIES.get('token')
         if token is None:
             token = encoded_user
-            response.set_cookie(key='token', value=token.decode('utf-8'))
+            response.set_cookie(key='token', value=token.decode('utf-8'), secure=True)
         else:
             try:
                 # Only accept the exact, known-good token value; any other value is treated as non-admin
