@@ -8,6 +8,8 @@ import re
 import subprocess
 from .models import CSRF_user_tbl
 from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
+
 # import os
 
 ## Mitre top1 | CWE:787
@@ -163,9 +165,10 @@ def csrf_lab_login(request):
                 'exp': datetime.datetime.utcnow() + datetime.timedelta(seconds=300),
                 'iat': datetime.datetime.utcnow()
             }
-            # Use a configurable secret key rather than a hard-coded value
-            from django.conf import settings
-            secret_key = getattr(settings, 'JWT_CSRF_SECRET', settings.SECRET_KEY)
+            # Use a configurable secret key rather than a hard-coded value.
+            # Prefer JWT_CSRF_SECRET if defined; otherwise fall back to SECRET_KEY,
+            # and finally to the legacy hard-coded value for backward compatibility.
+            secret_key = getattr(settings, 'JWT_CSRF_SECRET', getattr(settings, 'SECRET_KEY', 'csrf_vulneribility'))
             cookie = jwt.encode(payload, secret_key, algorithm='HS256')
             response = redirect("/mitre/9/lab/transaction")
 
@@ -180,8 +183,8 @@ def csrf_transfer_monei(request):
     if request.method == 'GET':
         try:
             cookie = request.COOKIES['auth_cookiee']
-            from django.conf import settings
-            secret_key = getattr(settings, 'JWT_CSRF_SECRET', settings.SECRET_KEY)
+            # Use the same configurable secret key resolution for decoding.
+            secret_key = getattr(settings, 'JWT_CSRF_SECRET', getattr(settings, 'SECRET_KEY', 'csrf_vulneribility'))
             payload = jwt.decode(cookie, secret_key, algorithms=['HS256'])
             username = payload['username']
 
@@ -192,11 +195,12 @@ def csrf_transfer_monei(request):
         except:
             return redirect('/mitre/9/lab/login')
 
+
 def csrf_transfer_monei_api(request,recipent,amount):
     if request.method == "GET":
         cookie = request.COOKIES['auth_cookiee']
-        from django.conf import settings
-        secret_key = getattr(settings, 'JWT_CSRF_SECRET', settings.SECRET_KEY)
+        # Use the same configurable secret key resolution for decoding.
+        secret_key = getattr(settings, 'JWT_CSRF_SECRET', getattr(settings, 'SECRET_KEY', 'csrf_vulneribility'))
         payload = jwt.decode(cookie, secret_key, algorithms=['HS256'])
         username = payload['username']
 
@@ -215,6 +219,7 @@ def csrf_transfer_monei_api(request,recipent,amount):
         return redirect('/mitre/9/lab/transaction') 
     else:
         return redirect ('/mitre/9/lab/transaction')
+
 
 
 # @authentication_decorator
