@@ -919,10 +919,27 @@ def ssrf_lab2(request):
     elif request.method == "POST":
         url = request.POST["url"]
         try:
+            # Prevent SSRF by allowing only http/https URLs and disallowing localhost/loopback/private IPs
+            from urllib.parse import urlparse
+            parsed = urlparse(url)
+            if parsed.scheme not in ("http", "https") or not parsed.netloc:
+                raise ValueError("Invalid URL")
+
+            import ipaddress
+            host = parsed.hostname
+            try:
+                ip = ipaddress.ip_address(host)
+                if ip.is_loopback or ip.is_private or ip.is_link_local:
+                    raise ValueError("Invalid URL")
+            except ValueError:
+                # Non-IP hosts (domain names) are allowed
+                pass
+
             response = requests.get(url)
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
-        except:
+        except Exception:
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+
 #--------------------------------------- Server-side template injection --------------------------------------#
 
 def ssti(request):
