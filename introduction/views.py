@@ -1217,8 +1217,9 @@ def auth_failure_lab3(request):
             session_data = AF_session_id.objects.create(session_id=token, user=USER_A7_LAB3[username]['username'])
             session_data.save()
             response = render(request, "Lab_2021/A7_auth_failure/lab3.html", {"success":True, "failure":False, "username":username})
-            response.set_cookie("session_id", token)
+            response.set_cookie("session_id", token, secure=True)
             return response
+
 
 #-- coding playground for lab2
 @authentication_decorator
