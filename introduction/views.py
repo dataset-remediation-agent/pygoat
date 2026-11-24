@@ -796,10 +796,18 @@ def a1_broken_access_lab_3(request):
         username = request.POST["username"]
         password = request.POST["password"]
 
-        if username == 'John' and password == 'reaper':
-            return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
-        elif username == 'admin' and password == 'admin_pass':
-            return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
+        # Authenticate using the existing Django auth backend instead of hard-coded credentials.
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            # Preserve original flags: regular users are non-admin, staff/superusers treated as admin.
+            is_admin = user.is_staff or user.is_superuser
+            return render(
+                request,
+                'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html',
+                {'loggedin': True, 'admin': is_admin},
+            )
+
         return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
 
 def a1_broken_access_lab3_secret(request):
