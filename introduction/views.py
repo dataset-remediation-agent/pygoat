@@ -812,11 +812,19 @@ def a1_broken_access_lab_3(request):
         username = request.POST["username"]
         password = request.POST["password"]
 
-        if username == 'John' and password == 'reaper':
+        # Validate against configured credentials instead of hardcoded values
+        from django.conf import settings
+        regular_user = getattr(settings, "BROKEN_ACCESS_LAB3_USER", None)
+        regular_pass = getattr(settings, "BROKEN_ACCESS_LAB3_USER_PASS", None)
+        admin_user = getattr(settings, "BROKEN_ACCESS_LAB3_ADMIN", None)
+        admin_pass = getattr(settings, "BROKEN_ACCESS_LAB3_ADMIN_PASS", None)
+
+        if username == regular_user and password == regular_pass:
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
-        elif username == 'admin' and password == 'admin_pass':
+        elif username == admin_user and password == admin_pass:
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
         return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
+
 
 def a1_broken_access_lab3_secret(request):
     if not request.user.is_authenticated:
