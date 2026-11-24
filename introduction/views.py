@@ -539,8 +539,18 @@ def a9_lab2(request):
     elif request.method == "POST":
         try :
             file=request.FILES["file"]
+            # Ensure we only use the uploaded file object and do not allow PIL to
+            # interpret this as a filesystem path; Image.open supports file-like
+            # objects, so passing the InMemoryUploadedFile is safe.
+            if getattr(file, "multiple_chunks", None) and file.multiple_chunks():
+                # For very large uploads, read into a BytesIO buffer explicitly to
+                # avoid PIL following any underlying OS-level temporary file path.
+                file_obj = BytesIO(file.read())
+            else:
+                file_obj = file
             function_str = request.POST.get("function")
-            img  = Image.open(file)
+            img  = Image.open(file_obj)
+
             img = img.convert("RGB")
             r,g,b  = img.split()
             # function_str = "convert(r+g, '1')"
