@@ -820,10 +820,23 @@ def a1_broken_access_lab_3(request):
         admin_user = getattr(settings, "BROKEN_ACCESS_LAB3_ADMIN", None)
         admin_pass = getattr(settings, "BROKEN_ACCESS_LAB3_ADMIN_PASS", None)
 
+        # First, check against configured lab credentials to avoid hard-coded values
         if username == regular_user and password == regular_pass:
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
         elif username == admin_user and password == admin_pass:
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
+
+        # Fallback to authenticating against the login model and derive admin from username
+        if login.objects.filter(user=username, password=password).exists():
+            is_admin = (username == 'admin')
+            return render(
+                request,
+                'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html',
+                {
+                    'loggedin': True,
+                    'admin': is_admin
+                }
+            )
         return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
 
 
