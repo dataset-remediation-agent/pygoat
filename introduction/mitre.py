@@ -176,8 +176,10 @@ def csrf_lab_login(request):
 
             response = redirect("/mitre/9/lab/transaction")
 
-            response.set_cookie('auth_cookiee', cookie)
+            response.set_cookie('auth_cookiee', cookie, secure=True)
             return response
+
+
         else :
             return redirect('/mitre/9/lab/login')
 
