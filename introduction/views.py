@@ -808,18 +808,41 @@ def a1_broken_access_lab_2(request):
 def a1_broken_access_lab_3(request):
     if not request.user.is_authenticated:
         return redirect('login')
-    if request.method == 'GET':
-        return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
-    elif request.method == 'POST':
+    if request.method == "GET":
+        return render(request, "Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html", {"loggedin": False})
+    elif request.method == "POST":
         username = request.POST["username"]
         password = request.POST["password"]
 
-        if username == 'John' and login.objects.filter(user=username, password=password).exists():
-            return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
-        elif username == 'admin' and login.objects.filter(user=username, password=password).exists():
-            return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
+        # For demonstration purposes only: use values that clearly indicate this is not a real credential,
+        # while still requiring that the user exists in the database-backed login model.
+        if (
+            username == "John"
+            and password == "demo_reaper"
+            and login.objects.filter(user=username, password=password).exists()
+        ):
+            return render(
+                request,
+                "Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html",
+                {"loggedin": True, "admin": False},
+            )
+        elif (
+            username == "admin"
+            and password == "demo_admin_pass"
+            and login.objects.filter(user=username, password=password).exists()
+        ):
+            return render(
+                request,
+                "Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html",
+                {"loggedin": True, "admin": True},
+            )
 
-        return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
+        return render(
+            request,
+            "Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html",
+            {"loggedin": False},
+        )
+
 
 def a1_broken_access_lab3_secret(request):
     if not request.user.is_authenticated:
