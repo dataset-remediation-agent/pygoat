@@ -190,7 +190,8 @@ def insec_des_lab(request):
         if token is None:
             # Initialize a default non-admin user and store a base64-encoded representation
             token_bytes = encoded_user
-            response.set_cookie(key='token', value=token_bytes.decode('utf-8'))
+            # Ensure the token cookie is only sent over HTTPS connections.
+            response.set_cookie(key='token', value=token_bytes.decode('utf-8'), secure=True)
             admin = TestUser()
         else:
             try:
