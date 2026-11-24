@@ -190,7 +190,8 @@ def insec_des_lab(request):
         token = request.COOKIES.get('token')
         if token is None:
             token = encoded_user
-            response.set_cookie(key='token', value=token.decode('utf-8'))
+            # Ensure the sensitive token cookie is only sent over HTTPS
+            response.set_cookie(key='token', value=token.decode('utf-8'), secure=True)
         else:
             # Only trust the server-generated token; ignore a modified cookie
             if token != encoded_user.decode('utf-8'):
