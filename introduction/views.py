@@ -1076,7 +1076,9 @@ def crypto_failure_lab3(request):
             username = request.POST["username"]
             password = request.POST["password"]
             try:
-                if username == "User" and password == "P@$$w0rd":
+                # Delegate authentication to Django's built-in mechanism instead of hard-coded credentials
+                user = authenticate(request, username=username, password=password)
+                if user is not None:
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
                     cookie = f"{username}|{expire}"
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":True, "failure":False , "admin":False})
