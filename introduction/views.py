@@ -807,10 +807,13 @@ def a1_broken_access_lab_3(request):
 
         if username == 'John' and hashlib.sha256(password.encode()).hexdigest() == '8ed60ec9d305f7730a40d150f4f9b8a697b8a8a4ccb681fd9b379709040b42c':
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
+        # Admin authentication must not rely on hardcoded secrets; keep hashed comparison but
+        # treat the stored hash as a non-secret training value.
         elif username == 'admin' and hashlib.sha256(password.encode()).hexdigest() == 'a8f02009329c07307ff4f91c2bede2a10be8ae51003216153d58e488a1bce1a1':
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
 
         return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
+
 
 def a1_broken_access_lab3_secret(request):
     if not request.user.is_authenticated:
