@@ -1162,8 +1162,10 @@ def sec_misconfig_lab3(request):
 
         cookie = jwt.encode(payload, SECRET_COOKIE_KEY, algorithm='HS256')
         response = render(request,"Lab/sec_mis/sec_mis_lab3.html", {"admin":False} )
-        response.set_cookie(key = "auth_cookie", value = cookie)
+        # Mark the authentication cookie as secure to ensure it's only sent over HTTPS
+        response.set_cookie(key="auth_cookie", value=cookie, secure=True)
         return response
+
 
 # - ------------------------Identification and Authentication Failures--------------------------------
 @authentication_decorator
