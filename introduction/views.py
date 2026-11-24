@@ -740,7 +740,7 @@ def a1_broken_access_lab_1(request):
                     "data":"0NLY_F0R_4DM1N5",
                     "username": "admin"
                 })
-        elif (name=='jack' and password=='jacktheripper'): # Will implement hashing here
+        elif (name=='jack' and hashlib.sha256(password.encode()).hexdigest()==hashlib.sha256('jacktheripper'.encode()).hexdigest()): # Will implement hashing here
             html = render(
             request, 
             'Lab_2021/A1_BrokenAccessControl/broken_access_lab_1.html', 
@@ -780,7 +780,7 @@ def a1_broken_access_lab_2(request):
                     "username": "admin",
                     "status": "admin"
                 })
-        elif ( name=='jack' and password=='jacktheripper'): # Will implement hashing here
+        elif ( name=='jack' and hashlib.sha256(password.encode()).hexdigest()==hashlib.sha256('jacktheripper'.encode()).hexdigest()): # Will implement hashing here
             html = render(
             request, 
             'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', 
