@@ -10,7 +10,10 @@ import re
 import subprocess
 from .models import CSRF_user_tbl
 from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
 # import os
+
+
 
 ## Mitre top1 | CWE:787
 
@@ -211,6 +214,7 @@ def csrf_transfer_monei_api(request,recipent,amount):
         return redirect('/mitre/9/lab/transaction') 
     else:
         return redirect ('/mitre/9/lab/transaction')
+
 
 
 # @authentication_decorator
