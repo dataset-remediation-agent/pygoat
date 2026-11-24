@@ -857,22 +857,21 @@ def injection_sql_lab(request):
             # password material so credentials are not hard-coded in source. Only seed
             # when the table is empty to avoid overwriting existing demo records.
             if not sql_lab_table.objects.exists():
-                admin_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_ADMIN_PASSWORD", "2022_in_pygoat@pygoat.com").encode()).hexdigest()
+                admin_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_ADMIN_PASSWORD", "admin_pass_placeholder").encode()).hexdigest()
                 sql_instance = sql_lab_table(id="admin", password=admin_pw)
                 sql_instance.save()
 
-                jack_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_JACK_PASSWORD", password if password else "jack").encode()).hexdigest()
+                jack_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_JACK_PASSWORD", "jack_pass_placeholder").encode()).hexdigest()
                 sql_instance = sql_lab_table(id="jack", password=jack_pw)
                 sql_instance.save()
 
-                slinky_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_SLINKY_PASSWORD", "slinky_pass").encode()).hexdigest()
+                slinky_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_SLINKY_PASSWORD", "slinky_pass_placeholder").encode()).hexdigest()
                 sql_instance = sql_lab_table(id="slinky", password=slinky_pw)
                 sql_instance.save()
 
-                bloke_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_BLOKE_PASSWORD", "bloke_pass").encode()).hexdigest()
+                bloke_pw = hashlib.sha256(os.environ.get("PYGOAT_SQL_BLOKE_PASSWORD", "bloke_pass_placeholder").encode()).hexdigest()
                 sql_instance = sql_lab_table(id="bloke", password=bloke_pw)
                 sql_instance.save()
-
 
 
 
