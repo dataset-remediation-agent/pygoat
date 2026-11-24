@@ -833,10 +833,10 @@ def injection_sql_lab(request):
             # so that credentials are not embedded directly in source code.
             def _ensure_sql_lab_users():
                 users = {
-                    "admin": "65079b006e85a7e798abecb99e47c154",  # precomputed hash
-                    "jack": "jack",
-                    "slinky": "b4f945433ea4c369c12741f62a23ccc0",  # precomputed hash
-                    "bloke": "f8d1ce191319ea8f4d1d26e65e130dd5",  # precomputed hash
+                    "admin": hashlib.sha256("admin".encode()).hexdigest(),
+                    "jack": hashlib.sha256("jack".encode()).hexdigest(),
+                    "slinky": hashlib.sha256("slinky".encode()).hexdigest(),
+                    "bloke": hashlib.sha256("bloke".encode()).hexdigest(),
                 }
                 for user_id, stored_pwd in users.items():
                     sql_lab_table.objects.update_or_create(
@@ -847,6 +847,7 @@ def injection_sql_lab(request):
             _ensure_sql_lab_users()
 
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
+            print(sql_query)
 
 
             try:
