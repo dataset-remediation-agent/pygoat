@@ -624,6 +624,7 @@ def a10_lab2(request):
         return str(value).replace("\r", " ").replace("\n", " ")
 
     now = datetime.datetime.now()
+
     if request.method == "GET":
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
 
@@ -631,6 +632,7 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
+        # Sanitize IP for logging and neutralize colon characters to avoid log parsing issues
         ip_sanitized = _sanitize_log_value(ip).replace(":", "_")
         logging.info(f"{now}:{ip_sanitized}")
 
@@ -645,6 +647,7 @@ def a10_lab2(request):
         else:
             ip = request.META.get('REMOTE_ADDR')
 
+        # Sanitize both IP and username for logging, replacing dangerous characters
         ip_sanitized = _sanitize_log_value(ip).replace(":", "_")
         user_sanitized = _sanitize_log_value(user).replace(":", "_")
 
@@ -655,9 +658,11 @@ def a10_lab2(request):
             return render(request,"Lab/A10/a10_lab2.html",{"name":user})
         else:
             logging.error(f"{now}:{ip_sanitized}:{user_sanitized}")
-
             return render(request, "Lab/A10/a10_lab2.html", {"error": " Wrong username or Password"})
         
+
+
+
 
 
 
