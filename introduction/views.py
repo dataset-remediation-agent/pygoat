@@ -749,7 +749,8 @@ def a1_broken_access_lab_1(request):
                 "not_admin":"No Secret key for this User",
                 "username": name
             })
-            html.set_cookie("admin", "0",max_age=200)
+            # Mark the admin cookie as secure to ensure it is only sent over HTTPS
+            html.set_cookie("admin", "0", max_age=200, secure=True)
             return html
         else:
             return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_1.html', {"data": "User Not Found"})
