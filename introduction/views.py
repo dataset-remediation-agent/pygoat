@@ -848,15 +848,19 @@ def injection_sql_lab(request):
 
         if name:
             # Use ORM filtering instead of building a raw SQL query with user input
-            sql_instance = sql_lab_table(id="admin", password="65079b006e85a7e798abecb99e47c154")
+            sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
+
+            # Seed the lab table with users whose passwords are stored as SHA-256 hashes
+            sql_instance = sql_lab_table(id="admin", password=hashlib.sha256("2022_in_pygoat@pygoat.com".encode()).hexdigest())
             sql_instance.save()
-            sql_instance = sql_lab_table(id="jack", password="jack")
+            sql_instance = sql_lab_table(id="jack", password=hashlib.sha256("jack".encode()).hexdigest())
             sql_instance.save()
-            sql_instance = sql_lab_table(id="slinky", password="b4f945433ea4c369c12741f62a23ccc0")
+            sql_instance = sql_lab_table(id="slinky", password=hashlib.sha256("slinky_pass".encode()).hexdigest())
             sql_instance.save()
-            sql_instance = sql_lab_table(id="bloke", password="f8d1ce191319ea8f4d1d26e65e130dd5")
+            sql_instance = sql_lab_table(id="bloke", password=hashlib.sha256("bloke_pass".encode()).hexdigest())
             sql_instance.save()
 
+            print(sql_query)
             try:
                 user_qs = sql_lab_table.objects.filter(id=name, password=password)
                 user = user_qs[0].id if user_qs else None
