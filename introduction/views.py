@@ -489,6 +489,7 @@ def Otp(request):
             return render (request,"Lab/BrokenAuth/otp.html",{"otp":"Invalid OTP Please Try Again"})
 
 
+
 #*****************************************Security Misconfiguration**********************************************#
 
 def sec_mis(request):
