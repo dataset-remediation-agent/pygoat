@@ -19,4 +19,5 @@ jobs:
       - name: Install dependencies
         run: pip install -q -r requirements.txt
       - name: Run unit tests
-        run: python manage.py test
+        # With CI set, django-heroku swaps in a test runner that only works on Postgres.
+        run: env -u CI python manage.py test
