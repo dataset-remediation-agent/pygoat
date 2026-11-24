@@ -226,17 +226,19 @@ def mitre_lab_25(request):
 def mitre_lab_17(request):
     return render(request, 'mitre/mitre_lab_17.html')
 
-def command_out(command):
-    process = subprocess.Popen(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+def command_out(ip_address):
+    # Execute nmap with an argument list to avoid shell injection
+    process = subprocess.Popen(["nmap", ip_address], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return process.communicate()
+
     
 
 @csrf_exempt
 def mitre_lab_17_api(request):
     if request.method == "POST":
         ip = request.POST.get('ip')
-        command = "nmap " + ip 
-        res, err = command_out(command)
+        res, err = command_out(ip)
+
         res = res.decode()
         err = err.decode()
         pattern = "STATE SERVICE.*\\n\\n"
