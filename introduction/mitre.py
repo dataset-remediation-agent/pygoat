@@ -166,6 +166,7 @@ def csrf_lab_login(request):
                 'iat': datetime.datetime.utcnow()
             }
             cookie = jwt.encode(payload, SECRET_COOKIE_KEY, algorithm='HS256')
+
             response = redirect("/mitre/9/lab/transaction")
 
             response.set_cookie('auth_cookiee', cookie)
