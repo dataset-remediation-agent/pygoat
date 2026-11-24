@@ -187,19 +187,34 @@ def insec_des_lab(request):
     if request.user.is_authenticated:
         response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Only Admins can see this page"})
         token = request.COOKIES.get('token')
-        if token == None:
-            token = encoded_user
-            response.set_cookie(key='token',value=token.decode('utf-8'))
+        if token is None:
+            # Initialize a default non-admin user and store a base64-encoded representation
+            token_bytes = encoded_user
+            response.set_cookie(key='token', value=token_bytes.decode('utf-8'))
+            admin = TestUser()
         else:
-            token = base64.b64decode(token)
-            admin = pickle.loads(token)
-            if admin.admin == 1:
-                response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Welcome Admin, SECRETKEY:ADMIN123"})
-                return response
+            try:
+                # Safely decode and verify the token format
+                token_bytes = base64.b64decode(token)
+                # Expect the token to be in the format "admin:<0-or-1>"
+                decoded = token_bytes.decode('utf-8')
+                if decoded.startswith("admin:"):
+                    admin_flag = decoded.split(":", 1)[1]
+                    admin = TestUser(admin=int(admin_flag))
+                else:
+                    admin = TestUser()
+            except Exception:
+                # On any decoding/parsing error, fall back to a non-admin user
+                admin = TestUser()
+
+        if admin.admin == 1:
+            response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Welcome Admin, SECRETKEY:ADMIN123"})
+            return response
 
         return response
     else:
         return redirect('login')
+
 
 #****************************************************XXE********************************************************#
 
