@@ -626,6 +626,13 @@ logging.basicConfig(level=logging.DEBUG,filename='app.log')
 @authentication_decorator
 def a10_lab2(request):
     now = datetime.datetime.now()
+
+    def _sanitize_log_value(value: str) -> str:
+        """Sanitize a value for safe logging by stripping CR/LF characters."""
+        if value is None:
+            return ""
+        return str(value).replace("\r", " ").replace("\n", " ")
+
     if request.method == "GET":
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
 
@@ -633,10 +640,11 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
+
         # Sanitize IP to prevent log forging via control characters or newlines
         safe_ip = ip.replace("\n", "_").replace("\r", "_") if ip is not None else ""
-        logging.info("%s:%s", now, safe_ip)
-
+        ip = _sanitize_log_value(ip)
+        logging.info(f"{now}:{ip}")
         return render (request,"Lab/A10/a10_lab2.html")
     else:
         user=request.POST.get("name")
@@ -647,19 +655,21 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
+        ip = _sanitize_log_value(ip)
+        user_log = _sanitize_log_value(user)
 
         safe_ip = ip.replace("\n", "_").replace("\r", "_") if ip is not None else ""
 
         if login.objects.filter(user=user,password=password):
             if safe_ip != '127.0.0.1':
-                logging.warning("%s:%s:%s", now, safe_ip, user)
-            logging.info("%s:%s:%s", now, safe_ip, user)
+                logging.warning(f"{now}:{ip}:{user_log}")
+            logging.info(f"{now}:{ip}:{user_log}")
             return render(request,"Lab/A10/a10_lab2.html",{"name":user})
         else:
-            logging.error("%s:%s:%s", now, safe_ip, user)
-
+            logging.error(f"{now}:{ip}:{user_log}")
             return render(request, "Lab/A10/a10_lab2.html", {"error": " Wrong username or Password"})
         
+
 
 
 
