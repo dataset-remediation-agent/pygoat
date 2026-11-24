@@ -629,7 +629,24 @@ def debug(request):
     return response
 
 # Logging basic configuration
-logging.basicConfig(level=logging.DEBUG,filename='app.log')
+logging.basicConfig(level=logging.DEBUG, filename='app.log')
+
+
+def _sanitize_log_value(value: str) -> str:
+    """Neutralize characters that can forge log entries when included in logs.
+
+    Keeps the content but replaces CR/LF and the log separator used in this module
+    so attackers cannot inject additional log lines or break the log format.
+    """
+    if value is None:
+        return ""
+    # Ensure we operate on a string
+    value = str(value)
+    # Remove newline-related characters to prevent log injection via new lines
+    value = value.replace("\r", " ").replace("\n", " ")
+    # Replace colon to avoid confusing the timestamp/IP/user field separator
+    return value.replace(":", "_")
+
 
 @authentication_decorator
 def a10_lab2(request):
@@ -649,8 +666,8 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
-        # sanitize IP for logging to prevent log forging (strip newlines and carriage returns)
-        ip_sanitized = _sanitize_for_log(ip)
+        # sanitize IP for logging to prevent log forging (strip newlines, carriage returns, and colons)
+        ip_sanitized = _sanitize_log_value(ip)
         logging.info(f"{now}:{ip_sanitized}")
 
         return render (request,"Lab/A10/a10_lab2.html")
@@ -663,12 +680,9 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
-        ip_sanitized = _sanitize_for_log(ip)
-        user_sanitized = _sanitize_for_log(user)
-
-        # sanitize tainted fields before logging
-        safe_ip = str(ip).replace("\n", " ").replace("\r", " ")
-        safe_user = str(user).replace("\n", " ").replace("\r", " ")
+        # sanitize tainted fields before logging using the shared helper
+        ip_sanitized = _sanitize_log_value(ip)
+        user_sanitized = _sanitize_log_value(user)
 
         if login.objects.filter(user=user,password=password):
             if ip != '127.0.0.1':
@@ -679,7 +693,9 @@ def a10_lab2(request):
             logging.error(f"{now}:{ip_sanitized}:{user_sanitized}")
             return render(request, "Lab/A10/a10_lab2.html", {"error": " Wrong username or Password"})
 
-        
+
+
+
 
 
 
