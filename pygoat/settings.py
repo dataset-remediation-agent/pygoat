@@ -26,6 +26,7 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'lr66%-a!$km5ed@n5ug!tya5bv!0(y
 SENSITIVE_DATA = os.environ.get('PYGOAT_SENSITIVE_DATA', 'FLAGTHATNEEDSTOBEFOUND')
 
 
+
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
