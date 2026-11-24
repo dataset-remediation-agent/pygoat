@@ -228,7 +228,13 @@ def mitre_lab_25_api(request):
     if request.method == "POST":
         expression = request.POST.get('expression')
         try:
-            # Evaluate only simple arithmetic expressions using eval with an empty
+            # Allow only digits, whitespace and basic arithmetic operators to avoid
+            # arbitrary code execution through eval.
+            import re
+            if expression is None or not re.fullmatch(r"[0-9\s+\-*/().]+", expression):
+                raise ValueError("Invalid expression")
+
+            # Evaluate simple arithmetic expressions using eval with an empty
             # global/locals context to avoid access to builtins or other objects.
             result = eval(expression, {"__builtins__": None}, {})
         except Exception:

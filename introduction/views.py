@@ -563,6 +563,8 @@ def a9_lab2(request):
             # Ensure we only pass a file-like object (in-memory upload), not a filesystem path
             # to Image.open, to avoid unintended access to local files.
             img  = Image.open(file.file)
+            if img is None:
+                raise ValueError("Invalid image")
             img = img.convert("RGB")
             r,g,b  = img.split()
             # function_str = "convert(r+g, '1')"
@@ -641,8 +643,6 @@ def a10_lab2(request):
         else:
             ip = request.META.get('REMOTE_ADDR')
 
-        # Sanitize IP to prevent log forging via control characters or newlines
-        safe_ip = ip.replace("\n", "_").replace("\r", "_") if ip is not None else ""
         ip = _sanitize_log_value(ip)
         logging.info("%s:%s", now, ip)
         return render (request,"Lab/A10/a10_lab2.html")
@@ -661,7 +661,7 @@ def a10_lab2(request):
         safe_ip = ip.replace("\n", "_").replace("\r", "_") if ip is not None else ""
 
         if login.objects.filter(user=user,password=password):
-            if safe_ip != '127.0.0.1':
+            if ip != '127.0.0.1':
                 logging.warning("%s:%s:%s", now, ip, user_log)
             logging.info("%s:%s:%s", now, ip, user_log)
             return render(request,"Lab/A10/a10_lab2.html",{"name":user})
