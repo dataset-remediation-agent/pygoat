@@ -883,14 +883,19 @@ def ssrf_lab(request):
         if request.method=="GET":
             return render(request,"Lab/ssrf/ssrf_lab.html",{"blog":"Read Blog About SSRF"})
         else:
-            file=request.POST["blog"]
-            try :
+            file = request.POST["blog"]
+            try:
                 dirname = os.path.dirname(__file__)
+                # Prevent path traversal by resolving the path and ensuring it stays
+                # within the introduction app directory.
                 filename = os.path.join(dirname, file)
-                file = open(filename,"r")
-                data = file.read()
+                filename = os.path.abspath(filename)
+                if not filename.startswith(os.path.abspath(dirname) + os.sep):
+                    raise ValueError("Invalid blog path")
+                with open(filename, "r") as f:
+                    data = f.read()
                 return render(request,"Lab/ssrf/ssrf_lab.html",{"blog":data})
-            except:
+            except Exception:
                 return render(request, "Lab/ssrf/ssrf_lab.html", {"blog": "No blog found"})
     else:
         return redirect('login')
