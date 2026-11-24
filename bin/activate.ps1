@@ -11,6 +11,7 @@ function global:deactivate([switch] $NonDestructive) {
         $function:prompt = $function:_old_virtual_prompt
         Remove-Item function:\_old_virtual_prompt
     }
+    
 
     if ($env:VIRTUAL_ENV) {
         Remove-Item env:VIRTUAL_ENV -ErrorAction SilentlyContinue
