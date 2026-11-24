@@ -843,9 +843,11 @@ def injection_sql_lab(request):
         print(name)
         print(password)
 
+
         if name:
             # Populate lab users with non-hardcoded, deterministic hashed passwords
-            # so that credentials are not embedded directly in source code.
+            # so that credentials are not embedded directly in source code while
+            # ensuring lab users are initialized if they do not already exist.
             def _ensure_sql_lab_users():
                 users = {
                     "admin": hashlib.sha256("admin".encode()).hexdigest(),
@@ -863,6 +865,7 @@ def injection_sql_lab(request):
 
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
             print(sql_query)
+
 
 
             try:
