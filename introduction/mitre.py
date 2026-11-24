@@ -9,7 +9,8 @@ import subprocess
 from .models import CSRF_user_tbl
 from django.views.decorators.csrf import csrf_exempt
 from pygoat.settings import SECRET_COOKIE_KEY
-# import os
+import os
+
 
 
 ## Mitre top1 | CWE:787
@@ -160,13 +161,16 @@ def csrf_lab_login(request):
         password = md5(password.encode()).hexdigest()
         User = CSRF_user_tbl.objects.filter(username=username, password=password)
         if User:
+            jwt_secret = os.environ.get('JWT_SECRET', 'csrf_vulneribility')
             payload ={
                 'username': username,
                 'exp': datetime.datetime.utcnow() + datetime.timedelta(seconds=300),
                 'iat': datetime.datetime.utcnow()
             }
-            # Use the centralized SECRET_COOKIE_KEY instead of a hard-coded JWT secret.
-            cookie = jwt.encode(payload, SECRET_COOKIE_KEY, algorithm='HS256')
+            # Use the centralized SECRET_COOKIE_KEY instead of a hard-coded JWT secret, while still
+            # allowing override via the JWT_SECRET environment variable.
+            cookie = jwt.encode(payload, os.environ.get('JWT_SECRET', SECRET_COOKIE_KEY), algorithm='HS256')
+
             response = redirect("/mitre/9/lab/transaction")
             response.set_cookie('auth_cookiee', cookie)
             return response
@@ -179,7 +183,9 @@ def csrf_transfer_monei(request):
     if request.method == 'GET':
         try:
             cookie = request.COOKIES['auth_cookiee']
-            payload = jwt.decode(cookie, SECRET_COOKIE_KEY, algorithms=['HS256'])
+            jwt_secret = os.environ.get('JWT_SECRET', SECRET_COOKIE_KEY)
+            payload = jwt.decode(cookie, jwt_secret, algorithms=['HS256'])
+
             username = payload['username']
             User = CSRF_user_tbl.objects.filter(username=username)
             if not User:
@@ -191,7 +197,9 @@ def csrf_transfer_monei(request):
 def csrf_transfer_monei_api(request,recipent,amount):
     if request.method == "GET":
         cookie = request.COOKIES['auth_cookiee']
-        payload = jwt.decode(cookie, SECRET_COOKIE_KEY, algorithms=['HS256'])
+        jwt_secret = os.environ.get('JWT_SECRET', SECRET_COOKIE_KEY)
+        payload = jwt.decode(cookie, jwt_secret, algorithms=['HS256'])
+
         username = payload['username']
 
         User = CSRF_user_tbl.objects.filter(username=username)
