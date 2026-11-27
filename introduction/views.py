@@ -916,12 +916,29 @@ def ssrf_lab2(request):
 
     elif request.method == "POST":
         url = request.POST["url"]
+
+        # Only allow outgoing HTTP/HTTPS requests and prevent access to local/metadata addresses
+        try:
+            parsed = requests.utils.urlparse(url)
+        except Exception:
+            return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+
+        # Basic hostname/IP allowlist to avoid common SSRF targets
+        hostname = parsed.hostname or ""
+        disallowed_hosts = {"localhost", "127.0.0.1", "::1"}
+        if hostname in disallowed_hosts or hostname.startswith("169.254."):
+            return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+
         try:
             response = requests.get(url)
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
-        except:
+        except Exception:
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
 #--------------------------------------- Server-side template injection --------------------------------------#
+
 
 def ssti(request):
     if request.user.is_authenticated:
