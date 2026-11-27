@@ -21,7 +21,8 @@
         function handleSubmit(){
             var recipent = encodeURIComponent(document.getElementById('input1').value)
             var amount = encodeURIComponent(document.getElementById('input2').value)
-            var url = "/mitre/9/lab/api/"+recipent+"/"+amount 
+            // Build the URL using query parameters to avoid interfering with path resolution
+            var url = "/mitre/9/lab/api?recipient=" + recipent + "&amount=" + amount;
             console.log(url)
             window.location.href = url
         }
