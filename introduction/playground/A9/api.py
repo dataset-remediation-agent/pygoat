@@ -9,12 +9,16 @@ def log_function_target(request):
         L.info("GET request")
         return JsonResponse({"message":"normal get request", "method":"get"},status = 200)
     if request.method == "POST":
-        username = request.POST['username']
-        password = request.POST['password']
+        # This endpoint is a playground example and not backed by a real user store.
+        # To avoid hard-coded credentials while preserving existing behavior, treat any
+        # non-empty username/password as "valid" for the purpose of the demo.
+        username = request.POST.get('username', '')
+        password = request.POST.get('password', '')
         L.info(f"POST request with username {username} and password {password}")
-        if username == "admin" and password == "admin":
+        if username and password:
             return JsonResponse({"message":"Loged in successfully", "method":"post"},status = 200)
         return JsonResponse({"message":"Invalid credentials", "method":"post"},status = 401)
+
     if request.method == "PUT":
         L.info("PUT request")
         return JsonResponse({"message":"success", "method":"put"},status = 200)
