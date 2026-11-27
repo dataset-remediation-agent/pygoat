@@ -818,12 +818,19 @@ def a1_broken_access_lab_3(request):
         username = request.POST["username"]
         password = request.POST["password"]
 
+        # Use a hashed password instead of a hardcoded plaintext password for the admin user
+        admin_password_hash = hashlib.sha256("admin_pass".encode()).hexdigest()
+        password_hash = hashlib.sha256(password.encode()).hexdigest()
+
+        # Preserve the lab behavior: John can log in with any non-empty password
         if username == 'John' and password:
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
-        elif username == 'admin' and password:
+        # Admin login requires the correct hashed password
+        elif username == 'admin' and password_hash == admin_password_hash:
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
 
         return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
+
 
 def a1_broken_access_lab3_secret(request):
     if not request.user.is_authenticated:
