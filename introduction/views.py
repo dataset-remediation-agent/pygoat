@@ -352,7 +352,7 @@ def ba_lab(request):
                         "data":"0NLY_F0R_4DM1N5",
                         "username": "admin"
                     })
-                html.set_cookie("admin", "1",max_age=200, secure=True)
+                html.set_cookie("admin", "1", max_age=200, secure=True)
                 return html
             elif login.objects.filter(user=name,password=password):
                 html = render(
@@ -363,7 +363,6 @@ def ba_lab(request):
                     "username": name
                 })
                 html.set_cookie("admin", "0", max_age=200, secure=True)
-
                 return html
             else:
                 return render(request, 'Lab/BrokenAccess/ba_lab.html', {"data": "User Not Found"})
