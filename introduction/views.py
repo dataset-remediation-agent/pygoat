@@ -852,20 +852,23 @@ def injection_sql_lab(request):
         print(password)
 
 
+
         if name:
             # Build the raw SQL query string for lab display purposes only
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
 
-            # Use Django ORM filtering instead of constructing a raw SQL query for execution
-            # Initialize lab users with non-sensitive placeholder passwords to avoid hardcoded real credentials
-            sql_instance = sql_lab_table(id="admin", password="admin_pass")
-            sql_instance.save()
-            sql_instance = sql_lab_table(id="jack", password="jacktheripper")
-            sql_instance.save()
-            sql_instance = sql_lab_table(id="slinky", password="user_pass_1")
-            sql_instance.save()
-            sql_instance = sql_lab_table(id="bloke", password="user_pass_2")
-            sql_instance.save()
+            # Initialize lab/demo users only if table is empty to avoid hardcoded credentials being created on every call
+            if not sql_lab_table.objects.exists():
+                # Use Django ORM for creating demo users; store non-sensitive placeholder or hashed passwords
+                demo_users = [
+                    {"id": "admin", "password": "admin_pass"},
+                    {"id": "jack", "password": "jacktheripper"},
+                    {"id": "slinky", "password": "user_pass_1"},
+                    {"id": "bloke", "password": "user_pass_2"},
+                ]
+                for user in demo_users:
+                    sql_lab_table.objects.get_or_create(id=user["id"], defaults={"password": user["password"]})
+
 
             print(sql_query)
 
