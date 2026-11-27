@@ -1240,7 +1240,8 @@ def auth_failure_lab3(request):
             password = hashlib.sha256(password.encode()).hexdigest()
         except:
             response = render(request, "Lab_2021/A7_auth_failure/lab3.html")
-            response.set_cookie("session_id", None)
+            response.set_cookie("session_id", None, secure=True)
+
             return response
 
         if USER_A7_LAB3[username]['password'] == password:
@@ -1249,6 +1250,7 @@ def auth_failure_lab3(request):
             response = render(request, "Lab_2021/A7_auth_failure/lab3.html", {"success":True, "failure":False, "username":username})
             # Mark the session cookie as secure and HTTP-only to protect it in transit and from client-side scripts
             response.set_cookie("session_id", token, secure=True, httponly=True)
+
             return response
 
 
