@@ -1092,7 +1092,9 @@ def crypto_failure_lab3(request):
             username = request.POST["username"]
             password = request.POST["password"]
             try:
-                if username == "User" and password == "P@$$w0rd":
+                user = CF_user.objects.get(username=username)
+                # Compare using existing md5-hashed password field
+                if user.password == md5(password.encode()).hexdigest():
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
                     cookie = f"{username}|{expire}"
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":True, "failure":False , "admin":False})
