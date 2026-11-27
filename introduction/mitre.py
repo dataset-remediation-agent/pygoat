@@ -197,28 +197,45 @@ def csrf_transfer_monei(request):
         except:
             return redirect('/mitre/9/lab/login')
 
-def csrf_transfer_monei_api(request,recipent,amount):
+def csrf_transfer_monei_api(request,recipent=None,amount=None):
     if request.method == "GET":
-        cookie = request.COOKIES['auth_cookiee']
-        jwt_secret = os.environ.get('JWT_SECRET', SECRET_COOKIE_KEY)
-        payload = jwt.decode(cookie, jwt_secret, algorithms=['HS256'])
+        # Support both path parameters and query parameters for backward compatibility
+        if recipent is None:
+            recipent = request.GET.get("recipient")
+        if amount is None:
+            amount = request.GET.get("amount")
 
-        username = payload['username']
-        User = CSRF_user_tbl.objects.filter(username=username)
-        if not User:
+        cookie = request.COOKIES.get('auth_cookiee')
+        if not cookie:
             return redirect('/mitre/9/lab/login')
-        if int(amount) > 0:
-            if int(amount) <= User[0].balance:
-                recipent = CSRF_user_tbl.objects.filter(username=recipent)
-                if recipent:
-                    recipent = recipent[0]
-                    recipent.balance = recipent.balance + int(amount)
-                    recipent.save()
-                    User[0].balance = User[0].balance - int(amount)
-                    User[0].save()
+
+        jwt_secret = os.environ.get('JWT_SECRET', SECRET_COOKIE_KEY)
+        try:
+            payload = jwt.decode(cookie, jwt_secret, algorithms=['HS256'])
+        except jwt.PyJWTError:
+            return redirect('/mitre/9/lab/login')
+
+        username = payload.get('username')
+        User = CSRF_user_tbl.objects.filter(username=username)
+        if not User or recipent is None or amount is None:
+            return redirect('/mitre/9/lab/login')
+        try:
+            amount_int = int(amount)
+        except (TypeError, ValueError):
+            return redirect('/mitre/9/lab/transaction')
+
+        if amount_int > 0 and amount_int <= User[0].balance:
+            recipent_qs = CSRF_user_tbl.objects.filter(username=recipent)
+            if recipent_qs:
+                recipent_obj = recipent_qs[0]
+                recipent_obj.balance = recipent_obj.balance + amount_int
+                recipent_obj.save()
+                User[0].balance = User[0].balance - amount_int
+                User[0].save()
         return redirect('/mitre/9/lab/transaction') 
     else:
         return redirect ('/mitre/9/lab/transaction')
+
 
 
 # @authentication_decorator
