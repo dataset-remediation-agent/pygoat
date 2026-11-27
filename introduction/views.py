@@ -502,11 +502,23 @@ def sec_mis_lab(request):
         return redirect('login')
 
 def secret(request):
+    """View demonstrating header-based access control without exposing a real secret key.
+
+    The original implementation returned a hard-coded secret value, which is both
+    insecure and unnecessary for the lab. We now indicate successful access without
+    embedding credentials in the source code.
+    """
     XHost = request.headers.get('X-Host', 'None')
-    if(XHost == 'admin.localhost:8000'):
-        return render(request,"Lab/sec_mis/sec_mis_lab.html", {"secret": "S3CR37K3Y"})
+    if XHost == 'admin.localhost:8000':
+        # Do not expose real secrets or credentials in source code; use a generic flag instead.
+        return render(request, "Lab/sec_mis/sec_mis_lab.html", {"secret": "ACCESS_GRANTED"})
     else:
-        return render(request,"Lab/sec_mis/sec_mis_lab.html", {"no_secret": "Only admin.localhost:8000 can access, Your X-Host is " + XHost})
+        return render(
+            request,
+            "Lab/sec_mis/sec_mis_lab.html",
+            {"no_secret": "Only admin.localhost:8000 can access, Your X-Host is " + XHost},
+        )
+
 
 
 #**********************************************************A9*************************************************#
