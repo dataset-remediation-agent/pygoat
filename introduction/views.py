@@ -888,6 +888,9 @@ def ssrf_lab(request):
             try :
                 dirname = os.path.dirname(__file__)
                 filename = os.path.join(dirname, file)
+                # Ensure the resolved path stays within the expected directory
+                if not os.path.realpath(filename).startswith(os.path.realpath(dirname) + os.sep):
+                    raise ValueError("Invalid blog path")
                 file = open(filename,"r")
                 data = file.read()
                 return render(request,"Lab/ssrf/ssrf_lab.html",{"blog":data})
