@@ -10,6 +10,8 @@ import subprocess
 from .models import CSRF_user_tbl
 from django.views.decorators.csrf import csrf_exempt
 import os
+from django.conf import settings
+
 
 
 ## Mitre top1 | CWE:787
