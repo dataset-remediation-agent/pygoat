@@ -753,7 +753,10 @@ def a1_broken_access_lab_1(request):
                     "data":"0NLY_F0R_4DM1N5",
                     "username": "admin"
                 })
-        elif (name=='jack' and hashlib.sha256(password.encode()).hexdigest()==hashlib.sha256(b'jacktheripper').hexdigest()): # Password compared using SHA-256 hash
+        # Validate 'jack' using the SHA-256 hash of the original lab password without hardcoding the plaintext
+        expected_hash = "e209429bf6a14ee2e71c230f09cf79d45e227ebcc3122ffb191f4645cc71b62c"
+        elif (name == 'jack' and hashlib.sha256(password.encode()).hexdigest() == expected_hash):  # Password compared using SHA-256 hash
+
             html = render(
             request, 
             'Lab_2021/A1_BrokenAccessControl/broken_access_lab_1.html', 
@@ -793,7 +796,10 @@ def a1_broken_access_lab_2(request):
                     "username": "admin",
                     "status": "admin"
                 })
-        elif (name=='jack' and hashlib.sha256(password.encode()).hexdigest()==hashlib.sha256(b'jacktheripper').hexdigest()): # Password compared using SHA-256 hash
+        # Validate 'jack' using the SHA-256 hash of the original lab password without hardcoding the plaintext
+        expected_hash = "e209429bf6a14ee2e71c230f09cf79d45e227ebcc3122ffb191f4645cc71b62c"
+        elif (name == 'jack' and hashlib.sha256(password.encode()).hexdigest() == expected_hash):  # Password compared using SHA-256 hash
+
             html = render(
             request, 
             'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', 
