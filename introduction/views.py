@@ -189,7 +189,7 @@ def insec_des_lab(request):
         if token is None:
             token = encoded_user
             # store the base64-encoded representation of the trusted TestUser instance
-            response.set_cookie(key='token', value=token.decode('utf-8'))
+            response.set_cookie(key='token', value=token.decode('utf-8'), secure=True)
         else:
             try:
                 # only accept tokens that match the expected length to avoid deserializing arbitrary data
@@ -204,6 +204,7 @@ def insec_des_lab(request):
             if getattr(admin_obj, "admin", 0) == 1:
                 response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Welcome Admin, SECRETKEY:ADMIN123"})
                 return response
+
 
         return response
     else:
