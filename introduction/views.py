@@ -537,8 +537,15 @@ def a9_lab2(request):
     elif request.method == "POST":
         try :
             file=request.FILES["file"]
+            # Ensure we pass only a file-like object (not a path string) to Image.open
+            # to avoid path traversal on filenames.
+            if hasattr(file, "read"):
+                image_source = file
+            else:
+                image_source = BytesIO(file.read())
             function_str = request.POST.get("function")
-            img  = Image.open(file)
+            img  = Image.open(image_source)
+
             img = img.convert("RGB")
             r,g,b  = img.split()
             # function_str = "convert(r+g, '1')"
