@@ -659,13 +659,16 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
+        # Ensure IP is not None before sanitizing and logging
+        if ip is None:
+            ip = ""  # preserve behavior while avoiding None in logs
         ip_sanitized = _sanitize_log_value(ip)
         logging.info(f"{now}:{ip_sanitized}")
         return render (request,"Lab/A10/a10_lab2.html")
 
     else:
-        user=request.POST.get("name")
-        password=request.POST.get("pass")
+        user = request.POST.get("name")
+        password = request.POST.get("pass")
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
 
         if x_forwarded_for:
@@ -673,7 +676,13 @@ def a10_lab2(request):
         else:
             ip = request.META.get('REMOTE_ADDR')
 
+        # Ensure IP and user are not None before sanitizing and logging
+        if ip is None:
+            ip = ""
+        if user is None:
+            user = ""
         ip_sanitized = _sanitize_log_value(ip)
+        user_sanitized = _sanitize_log_value(user)
 
         if login.objects.filter(user=user,password=password):
             user_sanitized = _sanitize_log_value(user)
