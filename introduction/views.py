@@ -652,6 +652,21 @@ def _sanitize_log_value(value: str) -> str:
 @authentication_decorator
 def a10_lab2(request):
     now = datetime.datetime.now()
+
+    def _sanitize_log_value(value: str) -> str:
+        """Sanitize user-controlled values for logging to prevent log forging.
+
+        Removes CR/LF characters so input cannot inject new log lines,
+        and strips other control characters while keeping the original data
+        semantics for the application.
+        """
+        if value is None:
+            return ""
+        # Ensure we are working with a string representation
+        value = str(value)
+        # Remove newline-related characters commonly used in log injection
+        return "".join(ch for ch in value if ch >= " " and ch not in {"\n", "\r"})
+
     if request.method == "GET":
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
 
@@ -665,6 +680,7 @@ def a10_lab2(request):
         ip_sanitized = _sanitize_log_value(ip)
         logging.info(f"{now}:{ip_sanitized}")
         return render (request,"Lab/A10/a10_lab2.html")
+
 
     else:
         user = request.POST.get("name")
@@ -684,16 +700,17 @@ def a10_lab2(request):
         ip_sanitized = _sanitize_log_value(ip)
         user_sanitized = _sanitize_log_value(user)
 
+
         if login.objects.filter(user=user,password=password):
-            user_sanitized = _sanitize_log_value(user)
             if ip_sanitized != '127.0.0.1':
                 logging.warning(f"{now}:{ip_sanitized}:{user_sanitized}")
             logging.info(f"{now}:{ip_sanitized}:{user_sanitized}")
             return render(request,"Lab/A10/a10_lab2.html",{"name":user})
+
         else:
-            user_sanitized = _sanitize_log_value(user)
             logging.error(f"{now}:{ip_sanitized}:{user_sanitized}")
             return render(request, "Lab/A10/a10_lab2.html", {"error": " Wrong username or Password"})
+
         
 
 
