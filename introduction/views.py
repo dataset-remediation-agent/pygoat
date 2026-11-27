@@ -635,6 +635,20 @@ def debug(request):
 # Logging basic configuration
 logging.basicConfig(level=logging.DEBUG,filename='app.log')
 
+
+def _sanitize_log_value(value: str) -> str:
+    """Sanitize a value before logging to prevent log forging.
+
+    Neutralizes newline and carriage-return characters so an attacker
+    cannot inject additional log entries. Other characters are preserved
+    to keep behaviour unchanged.
+    """
+    if value is None:
+        return ""
+    # Replace CR/LF which are used by log parsers as line delimiters
+    return str(value).replace("\r", " ").replace("\n", " ")
+
+
 @authentication_decorator
 def a10_lab2(request):
     now = datetime.datetime.now()
@@ -645,8 +659,10 @@ def a10_lab2(request):
             ip = x_forwarded_for.split(',')[0]
         else:
             ip = request.META.get('REMOTE_ADDR')
-        logging.info(f"{now}:{ip}")
+        ip_sanitized = _sanitize_log_value(ip)
+        logging.info(f"{now}:{ip_sanitized}")
         return render (request,"Lab/A10/a10_lab2.html")
+
     else:
         user=request.POST.get("name")
         password=request.POST.get("pass")
@@ -657,15 +673,20 @@ def a10_lab2(request):
         else:
             ip = request.META.get('REMOTE_ADDR')
 
+        ip_sanitized = _sanitize_log_value(ip)
+
         if login.objects.filter(user=user,password=password):
-            if ip != '127.0.0.1':
-                logging.warning(f"{now}:{ip}:{user}")
-            logging.info(f"{now}:{ip}:{user}")
+            user_sanitized = _sanitize_log_value(user)
+            if ip_sanitized != '127.0.0.1':
+                logging.warning(f"{now}:{ip_sanitized}:{user_sanitized}")
+            logging.info(f"{now}:{ip_sanitized}:{user_sanitized}")
             return render(request,"Lab/A10/a10_lab2.html",{"name":user})
         else:
-            logging.error(f"{now}:{ip}:{user}")
+            user_sanitized = _sanitize_log_value(user)
+            logging.error(f"{now}:{ip_sanitized}:{user_sanitized}")
             return render(request, "Lab/A10/a10_lab2.html", {"error": " Wrong username or Password"})
         
+
 
 
 #*********************************************************A11*************************************************#
