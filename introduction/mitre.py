@@ -228,18 +228,25 @@ def mitre_lab_17(request):
 
 
 def command_out(command: list[str]) -> tuple[bytes, bytes]:
+    """Run a command given as a list of arguments without using the shell.
+
+    This avoids shell-based command injection; callers must pass a pre-split
+    argument list and never untrusted shell strings.
+    """
     process = subprocess.Popen(command, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return process.communicate()
-    
+
 
 @csrf_exempt
 def mitre_lab_17_api(request):
     if request.method == "POST":
         ip = request.POST.get('ip')
-        command = "nmap " + ip 
+        # build a safe argument list instead of a shell string to avoid
+        # command injection vulnerabilities.
+        command = ["nmap", ip]
         res, err = command_out(command)
         res = res.decode()
         err = err.decode()
         pattern = "STATE SERVICE.*\\n\\n"
-        ports = re.findall(pattern, res,re.DOTALL)[0][14:-2].split('\n')
+        ports = re.findall(pattern, res, re.DOTALL)[0][14:-2].split('\n')
         return JsonResponse({'raw_res': str(res), 'raw_err': str(err), 'ports': ports})

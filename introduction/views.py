@@ -881,14 +881,20 @@ def ssrf_lab(request):
         if request.method=="GET":
             return render(request,"Lab/ssrf/ssrf_lab.html",{"blog":"Read Blog About SSRF"})
         else:
-            file=request.POST["blog"]
-            try :
+            file = request.POST["blog"]
+            try:
+                # Only allow reading blog files from the expected subdirectory,
+                # and reject any attempt to traverse directories.
+                if ".." in file or "/" in file or "\\" in file:
+                    raise ValueError("Invalid blog path")
                 dirname = os.path.dirname(__file__)
-                filename = os.path.join(dirname, file)
-                file = open(filename,"r")
-                data = file.read()
-                return render(request,"Lab/ssrf/ssrf_lab.html",{"blog":data})
-            except:
+                safe_dir = os.path.join(dirname, "blogs")
+                filename = os.path.join(safe_dir, file)
+                with open(filename, "r") as f:
+                    data = f.read()
+                return render(request, "Lab/ssrf/ssrf_lab.html", {"blog": data})
+            except Exception:
+                return render(request, "Lab/ssrf/ssrf_lab.html", {"blog": "No blog found"})
                 return render(request, "Lab/ssrf/ssrf_lab.html", {"blog": "No blog found"})
     else:
         return redirect('login')
