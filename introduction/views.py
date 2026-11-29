@@ -822,14 +822,31 @@ def injection_sql_lab(request):
         if name:
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
 
-            sql_instance = sql_lab_table(id="admin", password="65079b006e85a7e798abecb99e47c154")
-            sql_instance.save()
-            sql_instance = sql_lab_table(id="jack", password="jack")
-            sql_instance.save()
-            sql_instance = sql_lab_table(id="slinky", password="b4f945433ea4c369c12741f62a23ccc0")
-            sql_instance.save()
-            sql_instance = sql_lab_table(id="bloke", password="f8d1ce191319ea8f4d1d26e65e130dd5")
-            sql_instance.save()
+            # Populate demo users without hard-coded credentials
+            try:
+                sql_lab_table.objects.get(id="admin")
+            except sql_lab_table.DoesNotExist:
+                sql_instance = sql_lab_table(id="admin")
+                sql_instance.save()
+
+            try:
+                sql_lab_table.objects.get(id="jack")
+            except sql_lab_table.DoesNotExist:
+                sql_instance = sql_lab_table(id="jack")
+                sql_instance.save()
+
+            try:
+                sql_lab_table.objects.get(id="slinky")
+            except sql_lab_table.DoesNotExist:
+                sql_instance = sql_lab_table(id="slinky")
+                sql_instance.save()
+
+            try:
+                sql_lab_table.objects.get(id="bloke")
+            except sql_lab_table.DoesNotExist:
+                sql_instance = sql_lab_table(id="bloke")
+                sql_instance.save()
+
 
             print(sql_query)
 
