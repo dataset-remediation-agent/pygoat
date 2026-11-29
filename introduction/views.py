@@ -37,6 +37,7 @@ import base64
 from io import BytesIO
 from argon2 import PasswordHasher
 import logging
+from urllib.parse import urlparse
 import requests
 #*****************************************Login and Registration****************************************************#
 
@@ -916,7 +917,11 @@ def ssrf_lab2(request):
     elif request.method == "POST":
         url = request.POST["url"]
         try:
-            response = requests.get(url)
+            parsed_url = urlparse(url or "")
+            allowed_hosts = {"example.com"}
+            if parsed_url.scheme not in ("http", "https") or parsed_url.hostname not in allowed_hosts:
+                return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+            response = requests.get(parsed_url.geturl())
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
         except:
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
