@@ -535,9 +535,13 @@ def a9_lab2(request):
         return render (request,"Lab/A9/a9_lab2.html")
     elif request.method == "POST":
         try :
-            file=request.FILES["file"]
+            file = request.FILES["file"]
+            # Ensure the uploaded file name does not contain path separators
+            # so that PIL.Image.open cannot be abused to traverse directories.
+            if hasattr(file, "name") and ("/" in file.name or "\\" in file.name):
+                raise ValueError("Invalid file name")
             function_str = request.POST.get("function")
-            img  = Image.open(file)
+            img = Image.open(file)
             img = img.convert("RGB")
             r,g,b  = img.split()
             # function_str = "convert(r+g, '1')"
