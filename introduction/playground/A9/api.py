@@ -1,3 +1,4 @@
+import os
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from .main import Log
@@ -11,8 +12,8 @@ def log_function_target(request):
     if request.method == "POST":
         username = request.POST['username']
         password = request.POST['password']
-        L.info(f"POST request with username {username} and password {password}")
-        if username == "admin" and password == "admin":
+        L.info("POST request received for login")
+        if username == "admin" and password == os.environ.get("A9_PLAYGROUND_ADMIN_PASSWORD", "admin"):
             return JsonResponse({"message":"Loged in successfully", "method":"post"},status = 200)
         return JsonResponse({"message":"Invalid credentials", "method":"post"},status = 401)
     if request.method == "PUT":

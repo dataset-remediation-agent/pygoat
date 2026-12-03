@@ -396,11 +396,10 @@ def cmd_lab(request):
             domain=domain.replace("https://www.",'')
             os=request.POST.get('os')
             print(os)
-            if(os=='win'):
+            if os == 'win':
                 command = ["nslookup", domain]
-                :
+            else:
                 command = ["dig", domain]
-            
             try:
                 # output=subprocess.check_output(command,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(

@@ -232,18 +232,18 @@ def mitre_lab_25(request):
 def mitre_lab_17(request):
     return render(request, 'mitre/mitre_lab_17.html')
 
-    def command_out(ip):
-        # Run nmap directly without a shell to avoid command injection
-        process = subprocess.Popen(["nmap", ip], shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        return process.communicate()
+def command_out(ip):
+    # Run nmap directly without a shell to avoid command injection
+    process = subprocess.Popen(["nmap", ip], shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return process.communicate()
     
 
 @csrf_exempt
 def mitre_lab_17_api(request):
     if request.method == "POST":
         ip = request.POST.get('ip')
-        command = "nmap " + ip 
-        res, err = command_out(command)
+        # ip is already a single host string; call command_out with it directly
+        res, err = command_out(ip)
         res = res.decode()
         err = err.decode()
         pattern = "STATE SERVICE.*\\n\\n"
