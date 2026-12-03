@@ -37,6 +37,7 @@ import base64
 from io import BytesIO
 from argon2 import PasswordHasher
 import logging
+from urllib.parse import urlparse
 import requests
 #*****************************************Login and Registration****************************************************#
 
@@ -919,18 +920,22 @@ def ssrf_target(request):
     else:
         return render(request,"Lab/ssrf/ssrf_target.html",{"access_denied":True})
 
+ALLOWED_SSRF_HOSTS = {"example.com"}  # Hosts allowed for ssrf_lab2 outbound requests
 @authentication_decorator
 def ssrf_lab2(request):
     if request.method == "GET":
         return render(request, "Lab/ssrf/ssrf_lab2.html")
 
-    elif request.method == "POST":
-        url = request.POST["url"]
-        try:
-            response = requests.get(url)
-            return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
-        except:
-            return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+        elif request.method == "POST":
+            url = request.POST["url"]
+            parsed = urlparse(url)
+            if parsed.scheme not in ("http", "https") or parsed.hostname not in ALLOWED_SSRF_HOSTS:
+                return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+            try:
+                response = requests.get(parsed.geturl())
+                return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
+            except Exception:
+                return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
 #--------------------------------------- Server-side template injection --------------------------------------#
 
 def ssti(request):
