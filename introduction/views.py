@@ -183,6 +183,16 @@ class TestUser:
 pickled_user = pickle.dumps(TestUser())
 encoded_user = base64.b64encode(pickled_user)
 
+class RestrictedUnpickler(pickle.Unpickler):
+    def find_class(self, module, name):
+        # Only allow loading of the TestUser class defined in this module
+        if (module, name) == (__name__, 'TestUser'):
+            return super().find_class(module, name)
+        raise pickle.UnpicklingError("forbidden class during unpickling")
+
+
+def loads_restricted(data):
+    return RestrictedUnpickler(BytesIO(data)).load()
 def insec_des_lab(request):
     if request.user.is_authenticated:
         response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Only Admins can see this page"})
@@ -192,7 +202,7 @@ def insec_des_lab(request):
             response.set_cookie(key='token',value=token.decode('utf-8'))
         else:
             token = base64.b64decode(token)
-            admin = pickle.loads(token)
+            admin = loads_restricted(token)
             if admin.admin == 1:
                 response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Welcome Admin, SECRETKEY:ADMIN123"})
                 return response
