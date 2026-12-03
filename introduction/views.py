@@ -535,9 +535,10 @@ def a9_lab2(request):
         return render (request,"Lab/A9/a9_lab2.html")
     elif request.method == "POST":
         try :
-            file=request.FILES["file"]
+            uploaded_file = request.FILES["file"]
             function_str = request.POST.get("function")
-            img  = Image.open(file)
+            image_bytes = uploaded_file.read()
+            img = Image.open(BytesIO(image_bytes))
             img = img.convert("RGB")
             r,g,b  = img.split()
             # function_str = "convert(r+g, '1')"
