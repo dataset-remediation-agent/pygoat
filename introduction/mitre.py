@@ -1,3 +1,4 @@
+import re
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import render, redirect
 from .views import authentication_decorator
