@@ -212,7 +212,13 @@ def csrf_transfer_monei_api(request,recipent,amount):
 def mitre_lab_25_api(request):
     if request.method == "POST":
         expression = request.POST.get('expression')
-        result = eval(expression)
+        try:
+            # Evaluate only simple arithmetic expressions composed of digits and operators
+            if not re.fullmatch(r"[0-9+\-*/(). ]+", expression or ""):
+                return HttpResponseBadRequest("Invalid expression")
+            result = eval(expression)
+        except Exception:
+            return HttpResponseBadRequest("Invalid expression")
         return JsonResponse({'result': result})
     else:
         return redirect('/mitre/25/lab/')
