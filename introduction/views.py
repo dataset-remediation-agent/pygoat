@@ -1043,7 +1043,7 @@ def crypto_failure_lab3(request):
             try:
                 if username == "User" and password == "P@$$w0rd":
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
-                    expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
+                    cookie = f"{username}|{expire.isoformat()}"
                     cookie = f"{username}|{expire.isoformat()}"
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":True, "failure":False , "admin":False})
                     response.set_cookie("cookie", cookie, secure=True, httponly=True, samesite="Lax")
