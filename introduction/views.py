@@ -843,13 +843,18 @@ def injection_sql_lab(request):
         if name:
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
 
-            sql_instance = sql_lab_table(id="admin", password="65079b006e85a7e798abecb99e47c154")
+            admin_password = os.environ.get("SQL_LAB_ADMIN_PASSWORD_HASH")
+            jack_password = os.environ.get("SQL_LAB_JACK_PASSWORD")
+            slinky_password = os.environ.get("SQL_LAB_SLINKY_PASSWORD_HASH")
+            bloke_password = os.environ.get("SQL_LAB_BLOKE_PASSWORD_HASH")
+            
+            sql_instance = sql_lab_table(id="admin", password=admin_password)
             sql_instance.save()
-            sql_instance = sql_lab_table(id="jack", password="jack")
+            sql_instance = sql_lab_table(id="jack", password=jack_password)
             sql_instance.save()
-            sql_instance = sql_lab_table(id="slinky", password="b4f945433ea4c369c12741f62a23ccc0")
+            sql_instance = sql_lab_table(id="slinky", password=slinky_password)
             sql_instance.save()
-            sql_instance = sql_lab_table(id="bloke", password="f8d1ce191319ea8f4d1d26e65e130dd5")
+            sql_instance = sql_lab_table(id="bloke", password=bloke_password)
             sql_instance.save()
 
             print(sql_query)
