@@ -226,9 +226,11 @@ def mitre_lab_25(request):
 def mitre_lab_17(request):
     return render(request, 'mitre/mitre_lab_17.html')
 
-def command_out(command):
-    process = subprocess.Popen(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    return process.communicate()
+    def command_out(command):
+        # Expected format: "nmap " + ip
+        _, _, ip = command.partition(' ')
+        process = subprocess.Popen(["nmap", "--", ip], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return process.communicate()
     
 
 @csrf_exempt
