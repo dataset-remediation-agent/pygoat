@@ -180,9 +180,20 @@ def insec_des(request):
 @dataclass
 class TestUser:
     admin: int = 0
+
 pickled_user = pickle.dumps(TestUser())
 encoded_user = base64.b64encode(pickled_user)
 
+class RestrictedUnpickler(pickle.Unpickler):
+    def find_class(self, module, name):
+        # Allow only TestUser from this module
+        if module == __name__ and name == "TestUser":
+            return super().find_class(module, name)
+        raise pickle.UnpicklingError(f"global '{module}.{name}' is forbidden")
+
+
+def restricted_loads(data):
+    return RestrictedUnpickler(BytesIO(data)).load()
 def insec_des_lab(request):
     if request.user.is_authenticated:
         response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Only Admins can see this page"})
@@ -192,7 +203,7 @@ def insec_des_lab(request):
             response.set_cookie(key='token',value=token.decode('utf-8'))
         else:
             token = base64.b64decode(token)
-            admin = pickle.loads(token)
+            admin = restricted_loads(token)
             if admin.admin == 1:
                 response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Welcome Admin, SECRETKEY:ADMIN123"})
                 return response
