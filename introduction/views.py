@@ -37,6 +37,7 @@ import base64
 from io import BytesIO
 from argon2 import PasswordHasher
 import logging
+from urllib.parse import urlparse
 import requests
 #*****************************************Login and Registration****************************************************#
 
@@ -925,13 +926,18 @@ def ssrf_lab2(request):
     if request.method == "GET":
         return render(request, "Lab/ssrf/ssrf_lab2.html")
 
-    elif request.method == "POST":
-        url = request.POST["url"]
-        try:
-            response = requests.get(url)
-            return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
-        except:
-            return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+        elif request.method == "POST":
+            url = request.POST["url"]
+            try:
+                parsed_url = urlparse(url)
+                allowed_hosts = {"pygoat.com"}  # Hosts this feature is allowed to call; extend as needed.
+                if parsed_url.scheme not in ("http", "https") or parsed_url.hostname not in allowed_hosts:
+                    return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
+                safe_url = parsed_url.geturl()
+                response = requests.get(safe_url)
+                return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
+            except:
+                return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
 #--------------------------------------- Server-side template injection --------------------------------------#
 
 def ssti(request):
