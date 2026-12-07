@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect
 from .views import authentication_decorator
 from hashlib import md5
 import jwt
+from pygoat.settings import SECRET_COOKIE_KEY
 import datetime
 import re
 import subprocess
