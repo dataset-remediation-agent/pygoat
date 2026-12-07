@@ -1,0 +1,24 @@
+name: Django checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # The full image has the build tools the pinned Pillow needs to compile.
+    container: python:3.10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: pip install -q -r requirements.txt
+      - name: System check
+        run: env -u CI python manage.py check
+      - name: Migrations match the models
+        run: env -u CI python manage.py makemigrations --check --dry-run
