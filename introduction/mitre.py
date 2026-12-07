@@ -6,6 +6,7 @@ import os
 import jwt
 from pygoat.settings import SECRET_COOKIE_KEY
 import datetime
+import ast
 import re
 import subprocess
 from .models import CSRF_user_tbl
@@ -219,6 +220,39 @@ def csrf_transfer_monei_api(request,recipent,amount):
         return redirect ('/mitre/9/lab/transaction')
 
 
+def evaluate_expression(expr: str):
+    """Safely evaluate a simple arithmetic expression consisting of numbers and + - * / ()."""
+    try:
+        node = ast.parse(expr, mode="eval")
+    except SyntaxError:
+        raise ValueError("Invalid expression")
+    return _eval_arith(node.body)
+
+
+def _eval_arith(node):
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
+        left = _eval_arith(node.left)
+        right = _eval_arith(node.right)
+        if isinstance(node.op, ast.Add):
+            return left + right
+        if isinstance(node.op, ast.Sub):
+            return left - right
+        if isinstance(node.op, ast.Mult):
+            return left * right
+        if isinstance(node.op, ast.Div):
+            return left / right
+    elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        operand = _eval_arith(node.operand)
+        if isinstance(node.op, ast.UAdd):
+            return operand
+        if isinstance(node.op, ast.USub):
+            return -operand
+    elif isinstance(node, ast.Num):
+        return node.n
+    elif isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        # Python 3.8+ uses Constant instead of Num
+        return node.value
+    raise ValueError("Invalid expression")
 # @authentication_decorator
 @csrf_exempt
 def mitre_lab_25_api(request):
@@ -228,10 +262,10 @@ def mitre_lab_25_api(request):
             return HttpResponseBadRequest("Missing expression")
         if not re.fullmatch(r"[0-9+\-*/(). ]+", expression):
             return HttpResponseBadRequest("Invalid expression")
-        try:
-            result = eval(expression)
-        except Exception:
-            return HttpResponseBadRequest("Invalid expression")
+            try:
+                result = evaluate_expression(expression)
+            except ValueError:
+                return HttpResponseBadRequest("Invalid expression")
         return JsonResponse({'result': result})
     else:
         return redirect('/mitre/25/lab/')
