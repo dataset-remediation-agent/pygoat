@@ -842,6 +842,7 @@ def injection_sql_lab(request):
             sql_instance.save()
             sql_instance = sql_lab_table(id="slinky", password=slinky_password)
             sql_instance.save()
+            bloke_password = bloke_password or os.environ.get("PYGOAT_SQL_BLOKE_PASSWORD")
             sql_instance = sql_lab_table(id="bloke", password=bloke_password)
             sql_instance.save()
 
