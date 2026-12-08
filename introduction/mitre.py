@@ -1,15 +1,24 @@
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import render, redirect
 from .views import authentication_decorator
-from hashlib import md5
+import hashlib
 import jwt
 import datetime
 import re
 import subprocess
 from .models import CSRF_user_tbl
 from django.views.decorators.csrf import csrf_exempt
-# import os
+from pygoat.settings import SECRET_COOKIE_KEY
+import os
+import ast
 
+
+
+def _get_csrf_jwt_secret():
+    secret = os.environ.get('CSRF_JWT_SECRET')
+    if not secret:
+        raise RuntimeError('CSRF_JWT_SECRET environment variable is not set')
+    return secret
 ## Mitre top1 | CWE:787
 
 # target zone
@@ -155,7 +164,7 @@ def csrf_lab_login(request):
     elif request.method == 'POST':
         password = request.POST.get('password')
         username = request.POST.get('username')
-        password = md5(password.encode()).hexdigest()
+        password = hashlib.pbkdf2_hmac('sha256', password.encode(), b'csrf_lab_salt', 600000).hex()
         User = CSRF_user_tbl.objects.filter(username=username, password=password)
         if User:
             payload ={
@@ -163,9 +172,9 @@ def csrf_lab_login(request):
                 'exp': datetime.datetime.utcnow() + datetime.timedelta(seconds=300),
                 'iat': datetime.datetime.utcnow()
             }
-            cookie = jwt.encode(payload, 'csrf_vulneribility', algorithm='HS256')
+            cookie = jwt.encode(payload, _get_csrf_jwt_secret(), algorithm='HS256')
             response = redirect("/mitre/9/lab/transaction")
-            response.set_cookie('auth_cookiee', cookie)
+            response.set_cookie('auth_cookiee', cookie, secure=True)
             return response
         else :
             return redirect('/mitre/9/lab/login')
@@ -176,7 +185,7 @@ def csrf_transfer_monei(request):
     if request.method == 'GET':
         try:
             cookie = request.COOKIES['auth_cookiee']
-            payload = jwt.decode(cookie, 'csrf_vulneribility', algorithms=['HS256'])
+            payload = jwt.decode(cookie, _get_csrf_jwt_secret(), algorithms=['HS256'])
             username = payload['username']
             User = CSRF_user_tbl.objects.filter(username=username)
             if not User:
@@ -188,7 +197,7 @@ def csrf_transfer_monei(request):
 def csrf_transfer_monei_api(request,recipent,amount):
     if request.method == "GET":
         cookie = request.COOKIES['auth_cookiee']
-        payload = jwt.decode(cookie, 'csrf_vulneribility', algorithms=['HS256'])
+        payload = jwt.decode(cookie, _get_csrf_jwt_secret(), algorithms=['HS256'])
         username = payload['username']
         User = CSRF_user_tbl.objects.filter(username=username)
         if not User:
@@ -207,12 +216,68 @@ def csrf_transfer_monei_api(request,recipent,amount):
         return redirect ('/mitre/9/lab/transaction')
 
 
+def _safe_eval_expression(expression):
+    """Safely evaluate a simple arithmetic expression.
+
+    Allowed: numbers, +, -, *, /, //, %, parentheses.
+    """
+    try:
+        tree = ast.parse(expression, mode='eval')
+    except SyntaxError:
+        raise ValueError("invalid expression")
+
+    def _eval(node):
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.BinOp):
+            left = _eval(node.left)
+            right = _eval(node.right)
+            op = node.op
+            if isinstance(op, ast.Add):
+                return left + right
+            elif isinstance(op, ast.Sub):
+                return left - right
+            elif isinstance(op, ast.Mult):
+                return left * right
+            elif isinstance(op, ast.Div):
+                return left / right
+            elif isinstance(op, ast.FloorDiv):
+                return left // right
+            elif isinstance(op, ast.Mod):
+                return left % right
+            else:
+                raise ValueError("invalid operator")
+        if isinstance(node, ast.UnaryOp):
+            operand = _eval(node.operand)
+            if isinstance(node.op, ast.UAdd):
+                return +operand
+            elif isinstance(node.op, ast.USub):
+                return -operand
+            else:
+                raise ValueError("invalid operator")
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, (int, float)):
+                return node.value
+            raise ValueError("invalid literal")
+        # Python <3.8 uses ast.Num for numbers
+        if isinstance(node, ast.Num):  # pragma: no cover
+            return node.n
+        raise ValueError("invalid expression")
+
+    return _eval(tree)
 # @authentication_decorator
 @csrf_exempt
 def mitre_lab_25_api(request):
     if request.method == "POST":
         expression = request.POST.get('expression')
-        result = eval(expression)
+        if expression is None:
+            return HttpResponseBadRequest("expression parameter is required")
+        if not re.fullmatch(r'[0-9+\-*/(). ]+', expression):
+            return HttpResponseBadRequest("invalid expression")
+        try:
+            result = _safe_eval_expression(expression)
+        except ValueError:
+            return HttpResponseBadRequest("invalid expression")
         return JsonResponse({'result': result})
     else:
         return redirect('/mitre/25/lab/')
