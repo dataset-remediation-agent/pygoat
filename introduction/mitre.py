@@ -2,6 +2,7 @@ from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import render, redirect
 from .views import authentication_decorator
 from hashlib import md5
+from pygoat.settings import SECRET_COOKIE_KEY
 import jwt
 import datetime
 import re
