@@ -833,7 +833,7 @@ def injection_sql_lab(request):
                         "sql_error": "Server configuration error: SQL lab credentials not set."
                     },
                 )
-            
+
             sql_instance = sql_lab_table(id="admin", password=admin_password)
             sql_instance.save()
             sql_instance = sql_lab_table(id="jack", password=jack_password)
