@@ -212,6 +212,10 @@ def csrf_transfer_monei_api(request,recipent,amount):
 def mitre_lab_25_api(request):
     if request.method == "POST":
         expression = request.POST.get('expression')
+        if expression is None:
+            return HttpResponseBadRequest("expression parameter is required")
+        if not re.fullmatch(r'[0-9+\-*/(). ]+', expression):
+            return HttpResponseBadRequest("invalid expression")
         result = eval(expression)
         return JsonResponse({'result': result})
     else:
