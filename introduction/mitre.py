@@ -7,6 +7,7 @@ import jwt
 import datetime
 import re
 import subprocess
+import ast
 from .models import CSRF_user_tbl
 from django.views.decorators.csrf import csrf_exempt
 from pygoat.settings import SECRET_COOKIE_KEY
@@ -211,12 +212,49 @@ def csrf_transfer_monei_api(request,recipent,amount):
 
 # @authentication_decorator
 @csrf_exempt
+
+
+def _evaluate_expression(expression):
+    """Safely evaluate a simple arithmetic expression.
+
+    Supports integers/floats, +, -, *, / and parentheses only.
+    """
+    try:
+        tree = ast.parse(expression, mode='eval')
+    except SyntaxError:
+        raise ValueError("Invalid expression")
+
+    def _eval_node(node):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
+            left = _eval_node(node.left)
+            right = _eval_node(node.right)
+            if isinstance(node.op, ast.Add):
+                return left + right
+            elif isinstance(node.op, ast.Sub):
+                return left - right
+            elif isinstance(node.op, ast.Mult):
+                return left * right
+            elif isinstance(node.op, ast.Div):
+                return left / right
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -_eval_node(node.operand)
+        elif isinstance(node, ast.Constant):
+            if isinstance(node.value, (int, float)):
+                return node.value
+        elif isinstance(node, ast.Num):  # for older Python versions
+            return node.n
+        raise ValueError("Invalid expression")
+
+    return _eval_node(tree.body)
 def mitre_lab_25_api(request):
     if request.method == "POST":
         expression = request.POST.get('expression')
         if not expression or not re.fullmatch(r'[0-9+\-*/(). ]+', expression):
             return HttpResponseBadRequest("Invalid expression")
-        result = eval(expression)
+        try:
+            result = _evaluate_expression(expression)
+        except ValueError:
+            return HttpResponseBadRequest("Invalid expression")
         return JsonResponse({'result': result})
     else:
         return redirect('/mitre/25/lab/')
