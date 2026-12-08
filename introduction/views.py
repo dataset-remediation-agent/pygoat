@@ -1053,7 +1053,7 @@ def crypto_failure_lab3(request):
                 expected_password = os.environ.get("CRYPTO_FAILURE_LAB3_PASSWORD")
                 if expected_password is None:
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":False, "failure":True})
-                    response.set_cookie("cookie", None)
+                    response.set_cookie("cookie", None, secure=True)
                     return response
                 if username == "User" and password == expected_password:
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
