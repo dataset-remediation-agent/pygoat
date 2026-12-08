@@ -10,6 +10,7 @@ from .models import CSRF_user_tbl
 from django.views.decorators.csrf import csrf_exempt
 from pygoat.settings import SECRET_COOKIE_KEY
 import os
+import ast
 
 
 
@@ -215,6 +216,55 @@ def csrf_transfer_monei_api(request,recipent,amount):
         return redirect ('/mitre/9/lab/transaction')
 
 
+def _safe_eval_expression(expression):
+    """Safely evaluate a simple arithmetic expression.
+
+    Allowed: numbers, +, -, *, /, //, %, parentheses.
+    """
+    try:
+        tree = ast.parse(expression, mode='eval')
+    except SyntaxError:
+        raise ValueError("invalid expression")
+
+    def _eval(node):
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.BinOp):
+            left = _eval(node.left)
+            right = _eval(node.right)
+            op = node.op
+            if isinstance(op, ast.Add):
+                return left + right
+            elif isinstance(op, ast.Sub):
+                return left - right
+            elif isinstance(op, ast.Mult):
+                return left * right
+            elif isinstance(op, ast.Div):
+                return left / right
+            elif isinstance(op, ast.FloorDiv):
+                return left // right
+            elif isinstance(op, ast.Mod):
+                return left % right
+            else:
+                raise ValueError("invalid operator")
+        if isinstance(node, ast.UnaryOp):
+            operand = _eval(node.operand)
+            if isinstance(node.op, ast.UAdd):
+                return +operand
+            elif isinstance(node.op, ast.USub):
+                return -operand
+            else:
+                raise ValueError("invalid operator")
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, (int, float)):
+                return node.value
+            raise ValueError("invalid literal")
+        # Python <3.8 uses ast.Num for numbers
+        if isinstance(node, ast.Num):  # pragma: no cover
+            return node.n
+        raise ValueError("invalid expression")
+
+    return _eval(tree)
 # @authentication_decorator
 @csrf_exempt
 def mitre_lab_25_api(request):
@@ -224,7 +274,10 @@ def mitre_lab_25_api(request):
             return HttpResponseBadRequest("expression parameter is required")
         if not re.fullmatch(r'[0-9+\-*/(). ]+', expression):
             return HttpResponseBadRequest("invalid expression")
-        result = eval(expression)
+        try:
+            result = _safe_eval_expression(expression)
+        except ValueError:
+            return HttpResponseBadRequest("invalid expression")
         return JsonResponse({'result': result})
     else:
         return redirect('/mitre/25/lab/')
