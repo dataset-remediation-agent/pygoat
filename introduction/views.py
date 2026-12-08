@@ -1040,7 +1040,12 @@ def crypto_failure_lab3(request):
             username = request.POST["username"]
             password = request.POST["password"]
             try:
-                if username == "User" and password == "P@$$w0rd":
+                expected_password = os.environ.get("CRYPTO_FAILURE_LAB3_PASSWORD")
+                if expected_password is None:
+                    response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":False, "failure":True})
+                    response.set_cookie("cookie", None)
+                    return response
+                if username == "User" and password == expected_password:
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
                     cookie = f"{username}|{expire}"
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":True, "failure":False , "admin":False})
