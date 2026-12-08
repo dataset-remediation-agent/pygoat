@@ -793,9 +793,10 @@ def a1_broken_access_lab_3(request):
         password = request.POST["password"]
 
         john_password = os.environ.get('PYGOAT_JOHN_PASSWORD')
+        john_password = os.environ.get('PYGOAT_JOHN_PASSWORD')
         if username == 'John' and john_password and password == john_password:
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
-            elif username == 'admin' and password == getattr(settings, "BROKEN_ACCESS_LAB3_ADMIN_PASSWORD", None):
+        elif username == 'admin' and password == getattr(settings, "BROKEN_ACCESS_LAB3_ADMIN_PASSWORD", None):
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
         return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
 
