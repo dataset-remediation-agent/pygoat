@@ -761,16 +761,22 @@ def a1_broken_access_lab_2(request):
                     "username": "admin",
                     "status": "admin"
                 })
-        elif ( name=='jack' and password=='jacktheripper'): # Will implement hashing here
-            html = render(
-            request, 
-            'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', 
-            {
-                "not_admin":"No Secret key for this User",
-                "username": name,
-                "status": "not admin"
-            })
-            return html
+        elif name == 'jack':
+            jack_password = os.environ.get("PYGOAT_JACK_PASSWORD")
+            if jack_password is None:
+                return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', {"data": "Configuration error"})
+            if password == jack_password:
+                html = render(
+                request, 
+                'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', 
+                {
+                    "not_admin":"No Secret key for this User",
+                    "username": name,
+                    "status": "not admin"
+                })
+                return html
+            else:
+                return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', {"data": "User Not Found"})
         else:
             return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', {"data": "User Not Found"})
 
