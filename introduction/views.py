@@ -2,6 +2,7 @@ import hashlib
 from django.shortcuts import render,redirect
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from .models import  FAANG, AF_session_id,info,login,comments,authLogin, tickits, sql_lab_table,Blogs,CF_user,AF_admin
+from django.conf import settings
 from django.core import serializers
 from requests.structures import CaseInsensitiveDict
 from django.contrib.auth import login,authenticate
@@ -278,7 +279,7 @@ def auth_lab_login(request):
             obj = authLogin.objects.filter(userid=request.COOKIES['userid'])[0]
             rendered = render_to_string('Lab/AUTH/auth_success.html', {'username': obj.username,'userid':obj.userid,'name':obj.name, 'err_msg':'Login Successful'})
             response = HttpResponse(rendered)
-            response.set_cookie('userid', obj.userid, max_age=31449600, samesite=None, secure=False)
+            response.set_cookie('userid', obj.userid, max_age=31449600, samesite=None, secure=True)
             print('Login successful')
             return response
         except:
@@ -292,7 +293,7 @@ def auth_lab_login(request):
             try:
                 rendered = render_to_string('Lab/AUTH/auth_success.html', {'username': obj.username,'userid':obj.userid,'name':obj.name, 'err_msg':'Login Successful'})
                 response = HttpResponse(rendered)
-                response.set_cookie('userid', obj.userid, max_age=31449600, samesite=None, secure=False)
+                response.set_cookie('userid', obj.userid, max_age=31449600, samesite=None, secure=True)
                 print('Login successful')
                 return response
             except:
@@ -710,6 +711,7 @@ def a1_broken_access_lab_1(request):
     password = request.POST.get('pass')
     print(password)
     print(name)
+    jack_password = os.environ.get("JACK_PASSWORD")
     if name:
         if request.COOKIES.get('admin') == "1":
             return render(
@@ -719,7 +721,7 @@ def a1_broken_access_lab_1(request):
                     "data":"0NLY_F0R_4DM1N5",
                     "username": "admin"
                 })
-        elif (name=='jack' and password=='jacktheripper'): # Will implement hashing here
+        elif jack_password is not None and (name == 'jack' and password == jack_password): # Will implement hashing here
             html = render(
             request, 
             'Lab_2021/A1_BrokenAccessControl/broken_access_lab_1.html', 
@@ -759,16 +761,22 @@ def a1_broken_access_lab_2(request):
                     "username": "admin",
                     "status": "admin"
                 })
-        elif ( name=='jack' and password=='jacktheripper'): # Will implement hashing here
-            html = render(
-            request, 
-            'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', 
-            {
-                "not_admin":"No Secret key for this User",
-                "username": name,
-                "status": "not admin"
-            })
-            return html
+        elif name == 'jack':
+            jack_password = os.environ.get("PYGOAT_JACK_PASSWORD")
+            if jack_password is None:
+                return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', {"data": "Configuration error"})
+            if password == jack_password:
+                html = render(
+                request, 
+                'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', 
+                {
+                    "not_admin":"No Secret key for this User",
+                    "username": name,
+                    "status": "not admin"
+                })
+                return html
+            else:
+                return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', {"data": "User Not Found"})
         else:
             return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_2.html', {"data": "User Not Found"})
 
@@ -784,9 +792,11 @@ def a1_broken_access_lab_3(request):
         username = request.POST["username"]
         password = request.POST["password"]
 
-        if username == 'John' and password == 'reaper':
+        john_password = os.environ.get('PYGOAT_JOHN_PASSWORD')
+        john_password = os.environ.get('PYGOAT_JOHN_PASSWORD')
+        if username == 'John' and john_password and password == john_password:
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': False})
-        elif username == 'admin' and password == 'admin_pass':
+        elif username == 'admin' and password == getattr(settings, "BROKEN_ACCESS_LAB3_ADMIN_PASSWORD", None):
             return render(request,'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':True, 'admin': True})
         return render(request, 'Lab_2021/A1_BrokenAccessControl/broken_access_lab_3.html', {'loggedin':False})
 
@@ -819,13 +829,28 @@ def injection_sql_lab(request):
         if name:
             sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
 
-            sql_instance = sql_lab_table(id="admin", password="65079b006e85a7e798abecb99e47c154")
+            admin_password = os.environ.get("SQL_LAB_ADMIN_PASSWORD")
+            jack_password = os.environ.get("SQL_LAB_JACK_PASSWORD")
+            slinky_password = os.environ.get("SQL_LAB_SLINKY_PASSWORD")
+            bloke_password = os.environ.get("SQL_LAB_BLOKE_PASSWORD")
+            
+            if not all([admin_password, jack_password, slinky_password, bloke_password]):
+                return render(
+                    request,
+                    'Lab_2021/A3_Injection/sql_lab.html',
+                    {
+                        "sql_error": "Server configuration error: SQL lab credentials not set."
+                    },
+                )
+
+            sql_instance = sql_lab_table(id="admin", password=admin_password)
             sql_instance.save()
-            sql_instance = sql_lab_table(id="jack", password="jack")
+            sql_instance = sql_lab_table(id="jack", password=jack_password)
             sql_instance.save()
-            sql_instance = sql_lab_table(id="slinky", password="b4f945433ea4c369c12741f62a23ccc0")
+            sql_instance = sql_lab_table(id="slinky", password=slinky_password)
             sql_instance.save()
-            sql_instance = sql_lab_table(id="bloke", password="f8d1ce191319ea8f4d1d26e65e130dd5")
+            bloke_password = bloke_password or os.environ.get("PYGOAT_SQL_BLOKE_PASSWORD")
+            sql_instance = sql_lab_table(id="bloke", password=bloke_password)
             sql_instance.save()
 
             print(sql_query)
@@ -1025,7 +1050,12 @@ def crypto_failure_lab3(request):
             username = request.POST["username"]
             password = request.POST["password"]
             try:
-                if username == "User" and password == "P@$$w0rd":
+                expected_password = os.environ.get("CRYPTO_FAILURE_LAB3_PASSWORD")
+                if expected_password is None:
+                    response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":False, "failure":True})
+                    response.set_cookie("cookie", None, secure=True)
+                    return response
+                if username == "User" and password == expected_password:
                     expire = datetime.datetime.now() + datetime.timedelta(minutes=60)
                     cookie = f"{username}|{expire}"
                     response = render(request,"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html",{"success":True, "failure":False , "admin":False})
