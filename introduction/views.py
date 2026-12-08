@@ -710,6 +710,7 @@ def a1_broken_access_lab_1(request):
     password = request.POST.get('pass')
     print(password)
     print(name)
+    jack_password = os.environ.get("JACK_PASSWORD")
     if name:
         if request.COOKIES.get('admin') == "1":
             return render(
@@ -719,7 +720,7 @@ def a1_broken_access_lab_1(request):
                     "data":"0NLY_F0R_4DM1N5",
                     "username": "admin"
                 })
-        elif (name=='jack' and password=='jacktheripper'): # Will implement hashing here
+        elif jack_password is not None and (name == 'jack' and password == jack_password): # Will implement hashing here
             html = render(
             request, 
             'Lab_2021/A1_BrokenAccessControl/broken_access_lab_1.html', 
