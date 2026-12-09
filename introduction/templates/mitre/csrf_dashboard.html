@@ -21,7 +21,7 @@
         function handleSubmit(){
             var recipent = document.getElementById('input1').value
             var amount = document.getElementById('input2').value
-            var url = "/mitre/9/lab/api/"+recipent+"/"+amount 
+            var url = "/mitre/9/lab/api/" + encodeURIComponent(recipent) + "/" + encodeURIComponent(amount);
             console.log(url)
             window.location.href = url
         }
