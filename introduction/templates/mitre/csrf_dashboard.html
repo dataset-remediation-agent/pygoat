@@ -22,10 +22,11 @@
             var recipent = document.getElementById('input1').value
             var amount = document.getElementById('input2').value
             // Browsers normalize dot segments even when the dots are percent-encoded.
-            if (recipent === '.' || recipent === '..' || amount === '.' || amount === '..') {
+            if (!recipent || recipent === '.' || recipent === '..' || recipent.includes('/') ||
+                !amount || amount === '.' || amount === '..' || /[^0-9]/.test(amount)) {
                 return
             }
-            var url = "/mitre/9/lab/api/"+encodeURIComponent(recipent)+"/"+encodeURIComponent(amount)
+            var url = window.location.origin + "/mitre/9/lab/api/" + encodeURIComponent(recipent) + "/" + encodeURIComponent(amount)
             console.log(url)
             window.location.href = url
         }
