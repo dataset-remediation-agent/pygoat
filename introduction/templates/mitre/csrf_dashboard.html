@@ -27,7 +27,12 @@
             }
             var url = window.location.origin + "/mitre/9/lab/api/" + encodeURIComponent(recipent) + "/" + encodeURIComponent(amount)
             console.log(url)
-            window.location.href = url
+            var target = new URL(url, window.location.origin)
+            if (target.origin !== window.location.origin ||
+                !/^\/mitre\/9\/lab\/api\/[^/]+\/[0-9]+$/.test(target.pathname)) {
+                return
+            }
+            window.location.href = target.href
         }
     </script>
 </div>
