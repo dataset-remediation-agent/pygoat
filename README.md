@@ -21,6 +21,11 @@ Table of Contents
 
 ## Installation
 
+For the CSRF lab, set `CSRF_LAB_JWT_SECRET` in the application environment to a
+unique, cryptographically random secret with at least 32 bytes of entropy.
+Use the same value across all application workers and pass it into the container
+when deploying with Docker. Changing the secret requires signing in to the lab again.
+
 ### From Sources
 
 To setup the project on your local machine:
