@@ -5,6 +5,7 @@ from hashlib import md5
 import jwt
 import datetime
 import re
+from ipaddress import IPv4Address
 import subprocess
 from .models import CSRF_user_tbl
 from django.views.decorators.csrf import csrf_exempt
@@ -227,16 +228,23 @@ def mitre_lab_17(request):
     return render(request, 'mitre/mitre_lab_17.html')
 
 def command_out(command):
-    process = subprocess.Popen(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    program, _, target = command.partition(' ')
+    if program != 'nmap':
+        raise ValueError('Only nmap is supported')
+    address = IPv4Address(target.strip())
+    process = subprocess.Popen(['nmap', str(address)], shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return process.communicate()
     
 
 @csrf_exempt
 def mitre_lab_17_api(request):
     if request.method == "POST":
-        ip = request.POST.get('ip')
-        command = "nmap " + ip 
-        res, err = command_out(command)
+        ip = request.POST.get('ip', '')
+        command = "nmap " + ip
+        try:
+            res, err = command_out(command)
+        except ValueError:
+            return HttpResponseBadRequest('Enter a valid IPv4 address.')
         res = res.decode()
         err = err.decode()
         pattern = "STATE SERVICE.*\\n\\n"
