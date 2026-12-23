@@ -12,6 +12,7 @@ import operator
 import datetime
 import re
 from ipaddress import IPv4Address
+import time
 import subprocess
 from .models import CSRF_user_tbl
 from django.views.decorators.csrf import csrf_exempt
@@ -179,6 +180,10 @@ def csrf_lab_login(request):
             cookie = jwt.encode(payload, _csrf_lab_signing_key(), algorithm='HS256')
             response = redirect("/mitre/9/lab/transaction")
             response.set_cookie('auth_cookiee', cookie)
+            request.session['csrf_lab_login'] = {
+                'username': username,
+                'expires_at': time.time() + 300,
+            }
             return response
         else :
             return redirect('/mitre/9/lab/login')
@@ -188,9 +193,10 @@ def csrf_lab_login(request):
 def csrf_transfer_monei(request):
     if request.method == 'GET':
         try:
-            cookie = request.COOKIES['auth_cookiee']
-            payload = jwt.decode(cookie, _csrf_lab_signing_key(), algorithms=['HS256'])
-            username = payload['username']
+            login = request.session.get('csrf_lab_login')
+            if not login or login['expires_at'] <= time.time():
+                return redirect('/mitre/9/lab/login')
+            username = login['username']
             User = CSRF_user_tbl.objects.filter(username=username)
             if not User:
                 redirect('/mitre/9/lab/login')
