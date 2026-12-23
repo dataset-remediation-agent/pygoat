@@ -180,7 +180,7 @@ def csrf_lab_login(request):
             }
             cookie = jwt.encode(payload, _csrf_lab_signing_key(), algorithm='HS256')
             response = redirect("/mitre/9/lab/transaction")
-            response.set_cookie('auth_cookiee', cookie)
+            response.set_cookie('auth_cookiee', cookie, secure=request.is_secure())
             request.session['csrf_lab_login'] = {
                 'username': username,
                 'expires_at': time.time() + 300,
