@@ -5,6 +5,7 @@ from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import render, redirect
 from .views import authentication_decorator
 from hashlib import md5
+import os
 import jwt
 import ast
 import math
@@ -207,7 +208,13 @@ def csrf_transfer_monei(request):
 def csrf_transfer_monei_api(request,recipent,amount):
     if request.method == "GET":
         cookie = request.COOKIES['auth_cookiee']
-        payload = jwt.decode(cookie, _csrf_lab_signing_key(), algorithms=['HS256'])
+        signing_key = os.environ.get('CSRF_LAB_JWT_KEY')
+        if not signing_key:
+            return HttpResponse('CSRF lab signing key is not configured.', status=503)
+        try:
+            payload = jwt.decode(cookie, signing_key, algorithms=['HS256'])
+        except jwt.InvalidTokenError:
+            return redirect('/mitre/9/lab/login')
         username = payload['username']
         User = CSRF_user_tbl.objects.filter(username=username)
         if not User:

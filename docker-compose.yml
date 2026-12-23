@@ -13,6 +13,8 @@ services:
     build: .
     image: pygoat/pygoat
     command: gunicorn --bind 0.0.0.0:8000 --workers 6 pygoat.wsgi
+    environment:
+      - CSRF_LAB_JWT_KEY
     ports:
       - "8000:8000"
     volumes:
