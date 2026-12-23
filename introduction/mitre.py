@@ -3,6 +3,9 @@ from django.shortcuts import render, redirect
 from .views import authentication_decorator
 from hashlib import md5
 import jwt
+import ast
+import math
+import operator
 import datetime
 import re
 from ipaddress import IPv4Address
@@ -213,7 +216,39 @@ def csrf_transfer_monei_api(request,recipent,amount):
 def mitre_lab_25_api(request):
     if request.method == "POST":
         expression = request.POST.get('expression')
-        result = eval(expression)
+        binary_operators = {
+            ast.Add: operator.add, ast.Sub: operator.sub,
+            ast.Mult: operator.mul, ast.Div: operator.truediv,
+            ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod,
+            ast.Pow: operator.pow,
+        }
+        unary_operators = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+        
+        def calculate(node):
+            if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+                value = node.value
+            elif isinstance(node, ast.UnaryOp) and type(node.op) in unary_operators:
+                value = unary_operators[type(node.op)](calculate(node.operand))
+            elif isinstance(node, ast.BinOp) and type(node.op) in binary_operators:
+                left, right = calculate(node.left), calculate(node.right)
+                if isinstance(node.op, ast.Pow) and abs(right) > 1024:
+                    raise ValueError('Exponent out of range')
+                value = binary_operators[type(node.op)](left, right)
+            else:
+                raise ValueError('Unsupported arithmetic expression')
+        
+            if type(value) is int and value.bit_length() <= 4096:
+                return value
+            if type(value) is float and math.isfinite(value):
+                return value
+            raise ValueError('Result out of range')
+        
+        if not expression or len(expression) > 1024:
+            return HttpResponseBadRequest('Invalid arithmetic expression')
+        try:
+            result = calculate(ast.parse(expression.strip(), mode='eval').body)
+        except (SyntaxError, ValueError, ArithmeticError, RecursionError):
+            return HttpResponseBadRequest('Invalid arithmetic expression')
         return JsonResponse({'result': result})
     else:
         return redirect('/mitre/25/lab/')
