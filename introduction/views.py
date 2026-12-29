@@ -20,9 +20,8 @@ from django.contrib import messages
 
 from .models import  FAANG,info,login,comments,otp
 from random import randint
-from xml.dom.pulldom import parseString, START_ELEMENT
-from xml.sax.handler import feature_external_ges
-from xml.sax import make_parser
+from xml.dom.pulldom import START_ELEMENT
+from defusedxml import pulldom
 from django.views.decorators.csrf import csrf_exempt
 from django.template import loader
 from django.template.loader import render_to_string
@@ -236,9 +235,7 @@ def xxe_see(request):
 @csrf_exempt
 def xxe_parse(request):
 
-    parser = make_parser()
-    parser.setFeature(feature_external_ges, True)
-    doc = parseString(request.body.decode('utf-8'), parser=parser)
+    doc = pulldom.parseString(request.body.decode('utf-8'), forbid_dtd=True)
     for event, node in doc:
         if event == START_ELEMENT and node.tagName == 'text':
             doc.expandNode(node)
