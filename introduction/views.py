@@ -23,6 +23,7 @@ from xml.sax import make_parser
 from django.views.decorators.csrf import csrf_exempt
 from django.template import loader
 from django.template.loader import render_to_string
+import re
 import subprocess
 import pickle
 import base64
@@ -391,21 +392,20 @@ def cmd(request):
 def cmd_lab(request):
     if request.user.is_authenticated:
         if(request.method=="POST"):
-            domain=request.POST.get('domain')
-            domain=domain.replace("https://www.",'')
-            os=request.POST.get('os')
+            domain = request.POST.get('domain', '').strip().removeprefix('https://www.')
+            os = request.POST.get('os')
             print(os)
-            if(os=='win'):
-                command="nslookup {}".format(domain)
-            else:
-                command = "dig {}".format(domain)
+            program = 'nslookup' if os == 'win' else 'dig'
             
             try:
-                # output=subprocess.check_output(command,shell=True,encoding="UTF-8")
+                # Accept a DNS name, not a lookup option or a server selector.
+                label = r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
+                if len(domain) > 254 or not re.fullmatch(rf'{label}(?:\.{label})*\.?', domain):
+                    raise ValueError('Invalid domain name')
                 process = subprocess.Popen(
-                    command,
-                    shell=True,
-                    stdout=subprocess.PIPE, 
+                    [program, domain],
+                    shell=False,
+                    stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
                 data = stdout.decode('utf-8')
