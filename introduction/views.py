@@ -1,4 +1,7 @@
 import hashlib
+import ipaddress
+import socket
+from urllib.parse import urlsplit, urlunsplit
 from django.shortcuts import render,redirect
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from .models import  FAANG, AF_session_id,info,login,comments,authLogin, tickits, sql_lab_table,Blogs,CF_user,AF_admin
@@ -17,12 +20,12 @@ from django.contrib import messages
 
 from .models import  FAANG,info,login,comments,otp
 from random import randint
-from xml.dom.pulldom import parseString, START_ELEMENT
-from xml.sax.handler import feature_external_ges
-from xml.sax import make_parser
+from xml.dom.pulldom import START_ELEMENT
+from defusedxml import pulldom
 from django.views.decorators.csrf import csrf_exempt
 from django.template import loader
 from django.template.loader import render_to_string
+import re
 import subprocess
 import pickle
 import base64
@@ -38,6 +41,7 @@ from io import BytesIO
 from argon2 import PasswordHasher
 import logging
 import requests
+from urllib3 import HTTPConnectionPool, HTTPSConnectionPool
 #*****************************************Login and Registration****************************************************#
 
 def register(request):
@@ -136,11 +140,11 @@ def sql_lab(request):
 
             if login.objects.filter(user=name):
 
-                sql_query = "SELECT * FROM introduction_login WHERE user='"+name+"'AND password='"+password+"'"
+                sql_query = "SELECT * FROM introduction_login WHERE user = %s AND password = %s"
                 print(sql_query)
                 try:
                     print("\nin try\n")
-                    val=login.objects.raw(sql_query)
+                    val = login.objects.raw(sql_query, [name, password])
                 except:
                     print("\nin except\n")
                     return render(
@@ -182,6 +186,8 @@ class TestUser:
     admin: int = 0
 pickled_user = pickle.dumps(TestUser())
 encoded_user = base64.b64encode(pickled_user)
+# Recognize the lab's two states without interpreting client-supplied pickle opcodes.
+encoded_admin = base64.b64encode(pickle.dumps(TestUser(admin=1)))
 
 def insec_des_lab(request):
     if request.user.is_authenticated:
@@ -191,9 +197,7 @@ def insec_des_lab(request):
             token = encoded_user
             response.set_cookie(key='token',value=token.decode('utf-8'))
         else:
-            token = base64.b64decode(token)
-            admin = pickle.loads(token)
-            if admin.admin == 1:
+            if token == encoded_admin.decode('ascii'):
                 response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Welcome Admin, SECRETKEY:ADMIN123"})
                 return response
 
@@ -231,9 +235,7 @@ def xxe_see(request):
 @csrf_exempt
 def xxe_parse(request):
 
-    parser = make_parser()
-    parser.setFeature(feature_external_ges, True)
-    doc = parseString(request.body.decode('utf-8'), parser=parser)
+    doc = pulldom.parseString(request.body.decode('utf-8'), forbid_dtd=True)
     for event, node in doc:
         if event == START_ELEMENT and node.tagName == 'text':
             doc.expandNode(node)
@@ -278,7 +280,7 @@ def auth_lab_login(request):
             obj = authLogin.objects.filter(userid=request.COOKIES['userid'])[0]
             rendered = render_to_string('Lab/AUTH/auth_success.html', {'username': obj.username,'userid':obj.userid,'name':obj.name, 'err_msg':'Login Successful'})
             response = HttpResponse(rendered)
-            response.set_cookie('userid', obj.userid, max_age=31449600, samesite=None, secure=False)
+            response.set_cookie('userid', obj.userid, max_age=31449600, samesite=None, secure=request.is_secure())
             print('Login successful')
             return response
         except:
@@ -391,21 +393,20 @@ def cmd(request):
 def cmd_lab(request):
     if request.user.is_authenticated:
         if(request.method=="POST"):
-            domain=request.POST.get('domain')
-            domain=domain.replace("https://www.",'')
-            os=request.POST.get('os')
+            domain = request.POST.get('domain', '').strip().removeprefix('https://www.')
+            os = request.POST.get('os')
             print(os)
-            if(os=='win'):
-                command="nslookup {}".format(domain)
-            else:
-                command = "dig {}".format(domain)
+            program = 'nslookup' if os == 'win' else 'dig'
             
             try:
-                # output=subprocess.check_output(command,shell=True,encoding="UTF-8")
+                # Accept a DNS name, not a lookup option or a server selector.
+                label = r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
+                if len(domain) > 254 or not re.fullmatch(rf'{label}(?:\.{label})*\.?', domain):
+                    raise ValueError('Invalid domain name')
                 process = subprocess.Popen(
-                    command,
-                    shell=True,
-                    stdout=subprocess.PIPE, 
+                    [program, domain],
+                    shell=False,
+                    stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
                 data = stdout.decode('utf-8')
@@ -513,7 +514,7 @@ def a9_lab(request):
             try :
                 file=request.FILES["file"]
                 try :
-                    data = yaml.load(file,yaml.Loader)
+                    data = yaml.safe_load(file)
                     
                     return render(request,"Lab/A9/a9_lab.html",{"data":data})
                 except:
@@ -537,7 +538,9 @@ def a9_lab2(request):
         try :
             file=request.FILES["file"]
             function_str = request.POST.get("function")
-            img  = Image.open(file)
+            # Decode the uploaded bytes, never a client-supplied path.
+            file.seek(0)
+            img = Image.open(BytesIO(file.read()))
             img = img.convert("RGB")
             r,g,b  = img.split()
             # function_str = "convert(r+g, '1')"
@@ -817,7 +820,7 @@ def injection_sql_lab(request):
         print(password)
 
         if name:
-            sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id='"+name+"'AND password='"+password+"'"
+            sql_query = "SELECT * FROM introduction_sql_lab_table WHERE id=%s AND password=%s"
 
             sql_instance = sql_lab_table(id="admin", password="65079b006e85a7e798abecb99e47c154")
             sql_instance.save()
@@ -831,7 +834,7 @@ def injection_sql_lab(request):
             print(sql_query)
 
             try:
-                user = sql_lab_table.objects.raw(sql_query)
+                user = sql_lab_table.objects.raw(sql_query, [name, password])
                 user = user[0].id
                 print(user)
 
@@ -879,7 +882,10 @@ def ssrf_lab(request):
             file=request.POST["blog"]
             try :
                 dirname = os.path.dirname(__file__)
-                filename = os.path.join(dirname, file)
+                blog_dir = os.path.realpath(os.path.join(dirname, "templates/Lab/ssrf/blogs"))
+                filename = os.path.realpath(os.path.join(dirname, file))
+                if not filename.startswith(blog_dir + os.sep):
+                    return render(request, "Lab/ssrf/ssrf_lab.html", {"blog": "No blog found"})
                 file = open(filename,"r")
                 data = file.read()
                 return render(request,"Lab/ssrf/ssrf_lab.html",{"blog":data})
@@ -916,8 +922,39 @@ def ssrf_lab2(request):
     elif request.method == "POST":
         url = request.POST["url"]
         try:
-            response = requests.get(url)
-            return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
+            target = urlsplit(url)
+            if target.scheme not in {"http", "https"} or not target.hostname or target.username is not None:
+                raise ValueError("Invalid URL")
+            
+            host = target.hostname.encode("idna").decode("ascii")
+            port = target.port
+            addresses = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+            public_addresses = []
+            for _, _, _, _, sockaddr in addresses:
+                address = ipaddress.ip_address(sockaddr[0])
+                if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+                    address = address.ipv4_mapped
+                if not address.is_global or address.is_multicast or address.is_reserved or getattr(address, "is_site_local", False):
+                    raise ValueError("Invalid URL")
+                public_addresses.append(str(address))
+            if not public_addresses:
+                raise ValueError("Invalid URL")
+            
+            # Connect to a vetted IP without a second hostname lookup or an environment proxy.
+            authority = f"[{host}]" if ":" in host else host
+            if port is not None:
+                authority = f"{authority}:{port}"
+            path = urlunsplit(("", "", target.path or "/", target.query, ""))
+            if target.scheme == "https":
+                pool = HTTPSConnectionPool(public_addresses[0], port=port, server_hostname=host,
+                                           assert_hostname=host, cert_reqs="CERT_REQUIRED",
+                                           ca_certs=requests.certs.where(), timeout=5)
+            else:
+                pool = HTTPConnectionPool(public_addresses[0], port=port, timeout=5)
+            with pool:
+                response = pool.urlopen("GET", path, headers={"Host": authority},
+                                        redirect=False, retries=False)
+                return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.data.decode()})
         except:
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
 #--------------------------------------- Server-side template injection --------------------------------------#
