@@ -183,6 +183,8 @@ class TestUser:
     admin: int = 0
 pickled_user = pickle.dumps(TestUser())
 encoded_user = base64.b64encode(pickled_user)
+# Recognize the lab's two states without interpreting client-supplied pickle opcodes.
+encoded_admin = base64.b64encode(pickle.dumps(TestUser(admin=1)))
 
 def insec_des_lab(request):
     if request.user.is_authenticated:
@@ -192,9 +194,7 @@ def insec_des_lab(request):
             token = encoded_user
             response.set_cookie(key='token',value=token.decode('utf-8'))
         else:
-            token = base64.b64decode(token)
-            admin = pickle.loads(token)
-            if admin.admin == 1:
+            if token == encoded_admin.decode('ascii'):
                 response = render(request,'Lab/insec_des/insec_des_lab.html', {"message":"Welcome Admin, SECRETKEY:ADMIN123"})
                 return response
 
