@@ -1,4 +1,7 @@
 import hashlib
+import ipaddress
+import socket
+from urllib.parse import urlsplit, urlunsplit
 from django.shortcuts import render,redirect
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from .models import  FAANG, AF_session_id,info,login,comments,authLogin, tickits, sql_lab_table,Blogs,CF_user,AF_admin
@@ -39,6 +42,7 @@ from io import BytesIO
 from argon2 import PasswordHasher
 import logging
 import requests
+from urllib3 import HTTPConnectionPool, HTTPSConnectionPool
 #*****************************************Login and Registration****************************************************#
 
 def register(request):
@@ -918,8 +922,39 @@ def ssrf_lab2(request):
     elif request.method == "POST":
         url = request.POST["url"]
         try:
-            response = requests.get(url)
-            return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.content.decode()})
+            target = urlsplit(url)
+            if target.scheme not in {"http", "https"} or not target.hostname or target.username is not None:
+                raise ValueError("Invalid URL")
+            
+            host = target.hostname.encode("idna").decode("ascii")
+            port = target.port
+            addresses = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+            public_addresses = []
+            for _, _, _, _, sockaddr in addresses:
+                address = ipaddress.ip_address(sockaddr[0])
+                if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+                    address = address.ipv4_mapped
+                if not address.is_global or address.is_multicast or address.is_reserved or getattr(address, "is_site_local", False):
+                    raise ValueError("Invalid URL")
+                public_addresses.append(str(address))
+            if not public_addresses:
+                raise ValueError("Invalid URL")
+            
+            # Connect to a vetted IP without a second hostname lookup or an environment proxy.
+            authority = f"[{host}]" if ":" in host else host
+            if port is not None:
+                authority = f"{authority}:{port}"
+            path = urlunsplit(("", "", target.path or "/", target.query, ""))
+            if target.scheme == "https":
+                pool = HTTPSConnectionPool(public_addresses[0], port=port, server_hostname=host,
+                                           assert_hostname=host, cert_reqs="CERT_REQUIRED",
+                                           ca_certs=requests.certs.where(), timeout=5)
+            else:
+                pool = HTTPConnectionPool(public_addresses[0], port=port, timeout=5)
+            with pool:
+                response = pool.urlopen("GET", path, headers={"Host": authority},
+                                        redirect=False, retries=False)
+                return render(request, "Lab/ssrf/ssrf_lab2.html", {"response": response.data.decode()})
         except:
             return render(request, "Lab/ssrf/ssrf_lab2.html", {"error": "Invalid URL"})
 #--------------------------------------- Server-side template injection --------------------------------------#
