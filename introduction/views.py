@@ -537,7 +537,9 @@ def a9_lab2(request):
         try :
             file=request.FILES["file"]
             function_str = request.POST.get("function")
-            img  = Image.open(file)
+            # Decode the uploaded bytes, never a client-supplied path.
+            file.seek(0)
+            img = Image.open(BytesIO(file.read()))
             img = img.convert("RGB")
             r,g,b  = img.split()
             # function_str = "convert(r+g, '1')"
