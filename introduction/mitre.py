@@ -2,6 +2,7 @@ from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import render, redirect
 from .views import authentication_decorator
 from hashlib import md5
+from ipaddress import ip_address
 import jwt
 import datetime
 import re
@@ -227,7 +228,12 @@ def mitre_lab_17(request):
     return render(request, 'mitre/mitre_lab_17.html')
 
 def command_out(command):
-    process = subprocess.Popen(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    target = ip_address(command)
+    args = ['nmap']
+    if target.version == 6:
+        args.append('-6')
+    args.append(target.compressed)
+    process = subprocess.Popen(args, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return process.communicate()
     
 
@@ -235,8 +241,13 @@ def command_out(command):
 def mitre_lab_17_api(request):
     if request.method == "POST":
         ip = request.POST.get('ip')
-        command = "nmap " + ip 
-        res, err = command_out(command)
+        try:
+            target = ip_address(ip)
+        except ValueError:
+            return HttpResponseBadRequest('Enter a valid IP address.')
+        if target.version == 6 and target.scope_id is not None:
+            return HttpResponseBadRequest('Enter an IP address without a scope identifier.')
+        res, err = command_out(target)
         res = res.decode()
         err = err.decode()
         pattern = "STATE SERVICE.*\\n\\n"
